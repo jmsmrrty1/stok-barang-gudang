@@ -3,6 +3,7 @@ require_once "config/database.php";
 require_once "config/security.php";
 
 start_secure_session();
+send_security_headers(true);
 
 // pengecekan session login user & sinkronisasi dengan database
 require_login('login.php?pesan=2');
@@ -50,7 +51,7 @@ require_login('login.php?pesan=2');
     <link rel="stylesheet" href="assets/css/atlantis.min.css">
 
     <!-- jQuery Core -->
-    <script src="assets/js/core/jquery.3.2.1.min.js"></script>
+    <script src="assets/js/core/jquery-3.7.1.min.js"></script>
   </head>
 
   <body>

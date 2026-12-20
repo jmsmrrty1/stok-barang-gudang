@@ -1,6 +1,7 @@
 <?php
 require_once "config/security.php";
 start_secure_session();
+send_security_headers(true);
 ?>
 <!-- Aplikasi Persediaan Barang Gudang Material dengan PHP 8 dan MySQLi
 ************************************************************************ -->
@@ -133,7 +134,7 @@ start_secure_session();
   </div>
 
   <!--   Core JS Files   -->
-  <script src="assets/js/core/jquery.3.2.1.min.js"></script>
+  <script src="assets/js/core/jquery-3.7.1.min.js"></script>
   <script src="assets/js/core/popper.min.js"></script>
   <script src="assets/js/core/bootstrap.min.js"></script>
 

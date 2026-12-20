@@ -27,7 +27,14 @@ try {
   $stmt = $mysqli->prepare("DELETE FROM tbl_jenis WHERE id_jenis = ?");
   $stmt->bind_param('i', $id_jenis);
   $stmt->execute();
+  $affected = $stmt->affected_rows;
   $stmt->close();
+
+  if ($affected === 0) {
+    $_SESSION['flash_error'] = 'Data jenis barang tidak ditemukan.';
+    header('Location: ../../main.php?module=jenis');
+    exit;
+  }
 
   header('Location: ../../main.php?module=jenis&pesan=3');
   exit;

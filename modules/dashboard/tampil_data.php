@@ -105,13 +105,15 @@ $jumlah_barang_keluar = count_table_rows($mysqli, 'tbl_barang_keluar');
 
     <?php
     if ($_SESSION['hak_akses'] != 'Kepala Gudang') {
+      $is_admin_role       = ($_SESSION['hak_akses'] === 'Administrator');
+      $col_cls             = $is_admin_role ? 'col-md-4' : 'col-md-6';
       $jumlah_jenis_barang = count_table_rows($mysqli, 'tbl_jenis');
       $jumlah_satuan       = count_table_rows($mysqli, 'tbl_satuan');
-      $jumlah_user         = count_table_rows($mysqli, 'tbl_user');
+      $jumlah_user         = $is_admin_role ? count_table_rows($mysqli, 'tbl_user') : 0;
     ?>
       <!-- tampilkan informasi jumlah data jenis barang, satuan, dan user -->
       <div class="row">
-        <div class="col-sm-12 col-md-4">
+        <div class="col-sm-12 <?php echo $col_cls; ?>">
           <div class="card card-stats card-round">
             <div class="card-body ">
               <div class="row align-items-center">
@@ -130,7 +132,7 @@ $jumlah_barang_keluar = count_table_rows($mysqli, 'tbl_barang_keluar');
             </div>
           </div>
         </div>
-        <div class="col-sm-12 col-md-4">
+        <div class="col-sm-12 <?php echo $col_cls; ?>">
           <div class="card card-stats card-round">
             <div class="card-body">
               <div class="row align-items-center">
@@ -149,25 +151,27 @@ $jumlah_barang_keluar = count_table_rows($mysqli, 'tbl_barang_keluar');
             </div>
           </div>
         </div>
-        <div class="col-sm-12 col-md-4">
-          <div class="card card-stats card-round">
-            <div class="card-body">
-              <div class="row align-items-center">
-                <div class="col-icon">
-                  <div class="icon-big text-center icon-success bubble-shadow-small">
-                    <i class="fas fa-user-circle"></i>
+        <?php if ($is_admin_role) { ?>
+          <div class="col-sm-12 col-md-4">
+            <div class="card card-stats card-round">
+              <div class="card-body">
+                <div class="row align-items-center">
+                  <div class="col-icon">
+                    <div class="icon-big text-center icon-success bubble-shadow-small">
+                      <i class="fas fa-user-circle"></i>
+                    </div>
                   </div>
-                </div>
-                <div class="col col-stats ml-3 ml-sm-0">
-                  <div class="numbers">
-                    <p class="card-category">Data User</p>
-                    <h4 class="card-title"><?php echo number_format($jumlah_user, 0, '', '.'); ?></h4>
+                  <div class="col col-stats ml-3 ml-sm-0">
+                    <div class="numbers">
+                      <p class="card-category">Data User</p>
+                      <h4 class="card-title"><?php echo number_format($jumlah_user, 0, '', '.'); ?></h4>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        <?php } ?>
       </div>
 
       <hr class="mt-1 pb-2">

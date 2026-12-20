@@ -30,6 +30,17 @@ if (isset($_POST['simpan'])) {
   }
 
   try {
+    $stmt_chk = $mysqli->prepare("SELECT 1 FROM tbl_user WHERE id_user = ? LIMIT 1");
+    $stmt_chk->bind_param('i', $id_user);
+    $stmt_chk->execute();
+    $user_exists = $stmt_chk->get_result()->num_rows > 0;
+    $stmt_chk->close();
+    if (!$user_exists) {
+      $_SESSION['flash_error'] = 'Data user tidak ditemukan.';
+      header('Location: ../../main.php?module=user');
+      exit;
+    }
+
     // Cegah sistem kehilangan satu-satunya Administrator
     if ($hak_akses !== 'Administrator') {
       $stmt_adm = $mysqli->prepare("SELECT COUNT(*) AS total FROM tbl_user WHERE hak_akses = 'Administrator' AND id_user != ?");
@@ -72,6 +83,9 @@ if (isset($_POST['simpan'])) {
       $_SESSION['nama_user'] = $nama_user;
       $_SESSION['username']  = $username;
       $_SESSION['hak_akses'] = $hak_akses;
+      if ($password !== '') {
+        $_SESSION['pw_digest'] = hash('sha256', $password_hash);
+      }
     }
 
     header('Location: ../../main.php?module=user&pesan=2');

@@ -27,7 +27,14 @@ try {
   $stmt = $mysqli->prepare("DELETE FROM tbl_satuan WHERE id_satuan = ?");
   $stmt->bind_param('i', $id_satuan);
   $stmt->execute();
+  $affected = $stmt->affected_rows;
   $stmt->close();
+
+  if ($affected === 0) {
+    $_SESSION['flash_error'] = 'Data satuan tidak ditemukan.';
+    header('Location: ../../main.php?module=satuan');
+    exit;
+  }
 
   header('Location: ../../main.php?module=satuan&pesan=3');
   exit;

@@ -4,9 +4,10 @@ require_once "../../config/security.php";
 require_once "../../helper/fungsi_tanggal_indo.php";
 
 start_secure_session();
+send_security_headers(true);
 require_login();
 
-require_once "../../assets/js/plugin/dompdf/autoload.inc.php";
+require_once "../../vendor/dompdf/autoload.inc.php";
 use Dompdf\Dompdf;
 
 $stok = (($_GET['stok'] ?? 'Seluruh') === 'Minimum') ? 'Minimum' : 'Seluruh';

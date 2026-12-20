@@ -4,7 +4,8 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && ($_SERVER['HTTP_X_REQUESTED_WITH
   require_once "../../config/security.php";
 
   start_secure_session();
-  require_roles(['Administrator', 'Admin Gudang']);
+  send_security_headers(true);
+  require_ajax_roles(['Administrator', 'Admin Gudang']);
 
   if (isset($_GET['id_barang'])) {
     $id_barang = trim((string)$_GET['id_barang']);

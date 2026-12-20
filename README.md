@@ -7,9 +7,9 @@ Aplikasi manajemen persediaan barang gudang berbasis **PHP 8** dan **MySQLi** un
 ## Fitur Utama
 
 - **Dashboard Ringkas**: Menampilkan total data barang, transaksi masuk/keluar, master data, serta daftar barang yang stoknya mencapai batas minimum.
-- **Manajemen Master Data**: Pengelolaan data barang (beserta unggah foto), jenis barang, dan satuan barang (termasuk export Excel).
-- **Transaksi Barang Masuk & Keluar**: Pencatatan transaksi dengan kode otomatis dan pembaruan stok otomatis melalui trigger database serta validasi stok agar tidak minus.
-- **Laporan & Ekspor**: Filter laporan stok (seluruh/minimum), barang masuk, dan barang keluar berdasarkan rentang tanggal, lengkap dengan cetak **PDF** (Dompdf) dan ekspor **Excel (`.xls`)**.
+- **Manajemen Master Data**: Pengelolaan data barang (beserta unggah foto), jenis barang, dan satuan barang.
+- **Transaksi Barang Masuk & Keluar**: Pencatatan transaksi dengan kode otomatis (`FOR UPDATE`) dan pembaruan stok otomatis melalui trigger database serta validasi stok agar tidak minus.
+- **Laporan & Ekspor**: Filter laporan stok (seluruh/minimum), barang masuk, dan barang keluar berdasarkan rentang tanggal, lengkap dengan cetak **PDF** (**Dompdf 3.1.6**, terisolasi di `vendor/` & kompatibel penuh PHP 8.5) dan ekspor **CSV UTF-8** yang terlindungi dari *CSV formula injection*.
 - **Manajemen User & Hak Akses (RBAC)**:
   - **Administrator**: Akses penuh ke seluruh fitur, termasuk manajemen user.
   - **Admin Gudang**: Mengelola master barang, jenis, satuan, transaksi barang masuk/keluar, dan laporan.
@@ -29,7 +29,7 @@ Aplikasi manajemen persediaan barang gudang berbasis **PHP 8** dan **MySQLi** un
 
 1. **Siapkan Server Lokal**
    Jalankan **Apache** dan **MySQL** (misalnya melalui XAMPP), lalu salin folder proyek ini ke direktori web root (contoh: `C:\xampp\htdocs\gudang`).
-   > Jika folder tidak dinamai `gudang`, sesuaikan path `ErrorDocument 404` dan `ErrorDocument 403` di file [`.htaccess`](.htaccess).
+   > File [`.htaccess`](.htaccess) sudah mendeteksi prefix `/gudang/`, `/stok-barang-gudang/`, atau root `/` secara otomatis, sekaligus melindungi folder `config/`, `database/`, `helper/`, dan `vendor/` bahkan tanpa `mod_rewrite`.
 
 2. **Buat & Import Database**
    - Buka phpMyAdmin (atau klien MySQL lainnya) dan buat database baru bernama `gudang` dengan collation `utf8mb4_unicode_ci`.

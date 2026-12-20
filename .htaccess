@@ -1,13 +1,21 @@
+Options -Indexes
+
 <IfModule mod_rewrite.c>
 RewriteEngine on
 
-# Blokir akses langsung ke folder sensitif
-RewriteRule ^(config|database|helper)/ - [F,L]
-
-# Halaman error custom (sesuaikan prefix path jika tidak dipasang di /gudang/)
-ErrorDocument 404 /gudang/404.html
-ErrorDocument 403 /gudang/403.html
-
-# Memproteksi direktori pada aplikasi
-Options -Indexes
+# Blokir akses langsung ke folder internal
+RewriteRule ^(config|database|helper|vendor)/ - [F,L]
 </IfModule>
+
+<If "-f '%{DOCUMENT_ROOT}/gudang/404.html'">
+  ErrorDocument 404 /gudang/404.html
+  ErrorDocument 403 /gudang/403.html
+</If>
+<ElseIf "-f '%{DOCUMENT_ROOT}/stok-barang-gudang/404.html'">
+  ErrorDocument 404 /stok-barang-gudang/404.html
+  ErrorDocument 403 /stok-barang-gudang/403.html
+</ElseIf>
+<Else>
+  ErrorDocument 404 /404.html
+  ErrorDocument 403 /403.html
+</Else>

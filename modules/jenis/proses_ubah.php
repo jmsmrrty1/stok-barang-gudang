@@ -16,6 +16,12 @@ if (isset($_POST['simpan'])) {
     exit;
   }
 
+  if (!record_exists($mysqli, 'jenis', $id_jenis)) {
+    $_SESSION['flash_error'] = 'Data jenis barang tidak ditemukan.';
+    header('Location: ../../main.php?module=jenis');
+    exit;
+  }
+
   try {
     $stmt = $mysqli->prepare("SELECT 1 FROM tbl_jenis WHERE nama_jenis = ? AND id_jenis != ? LIMIT 1");
     $stmt->bind_param('si', $nama_jenis, $id_jenis);

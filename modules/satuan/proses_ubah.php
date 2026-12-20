@@ -16,6 +16,12 @@ if (isset($_POST['simpan'])) {
     exit;
   }
 
+  if (!record_exists($mysqli, 'satuan', $id_satuan)) {
+    $_SESSION['flash_error'] = 'Data satuan tidak ditemukan.';
+    header('Location: ../../main.php?module=satuan');
+    exit;
+  }
+
   try {
     $stmt = $mysqli->prepare("SELECT 1 FROM tbl_satuan WHERE nama_satuan = ? AND id_satuan != ? LIMIT 1");
     $stmt->bind_param('si', $nama_satuan, $id_satuan);

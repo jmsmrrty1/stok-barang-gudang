@@ -42,6 +42,8 @@ if (isset($_POST['simpan'])) {
   $stmt->close();
 
   session_regenerate_id(true);
+  $_SESSION['pw_digest']  = hash('sha256', $password_baru_hash);
+  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
   header('Location: ../../main.php?module=form_ubah_password&pesan=3');
   exit;
 }

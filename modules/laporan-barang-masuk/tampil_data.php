@@ -20,14 +20,22 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
   </div>
 
   <?php
-  if (!isset($_POST['tampil'])) { ?>
+  $csrf_invalid = isset($_POST['tampil']) && !verify_csrf($_POST['csrf_token'] ?? '');
+  $is_tampil    = isset($_POST['tampil']) && !$csrf_invalid;
+  if (!$is_tampil) { ?>
     <div class="page-inner mt--5">
+      <?php if ($csrf_invalid) { ?>
+        <div class="alert alert-danger" role="alert">
+          <i class="fas fa-exclamation-triangle mr-2"></i>Token keamanan formulir tidak valid atau kedaluwarsa. Silakan ulangi.
+        </div>
+      <?php } ?>
       <div class="card">
         <div class="card-header">
           <div class="card-title">Filter Data Barang Masuk</div>
         </div>
         <div class="card-body">
           <form action="?module=laporan_barang_masuk" method="post" class="needs-validation" novalidate>
+            <?php echo csrf_field(); ?>
             <div class="row">
               <div class="col-lg-3">
                 <div class="form-group">
@@ -79,6 +87,7 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
         </div>
         <div class="card-body">
           <form action="?module=laporan_barang_masuk" method="post" class="needs-validation" novalidate>
+            <?php echo csrf_field(); ?>
             <div class="row">
               <div class="col-lg-3">
                 <div class="form-group">

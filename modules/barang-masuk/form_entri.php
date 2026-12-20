@@ -113,12 +113,17 @@ try {
           data: {id_barang: id_barang},
           dataType: "JSON",
           success: function(result) {
-            if (!result) return;
+            if (!result || typeof result.stok === 'undefined') return;
             $('#data_stok').val(result.stok);
             $('#data_satuan').empty().append($('<span class="input-group-text"></span>').text(result.nama_satuan));
             $('#jumlah').val('');
             $('#total').val('');
             $('#jumlah').focus();
+          },
+          error: function(xhr) {
+            var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Gagal memuat data stok barang.';
+            $('#pesan').html('<div class="alert alert-notify alert-danger alert-dismissible fade show" role="alert"><span data-notify="icon" class="fas fa-times"></span><span data-notify="title" class="text-danger">Error!</span> <span data-notify="message"></span><button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>');
+            $('#pesan [data-notify="message"]').text(msg);
           }
         });
       });

@@ -1,64 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
+  <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <meta name="description" content="Aplikasi Persediaan Barang Gudang Material" />
-  <meta name="author" content="Code Null" />
-
-  <!-- Title -->
-  <title>Aplikasi Persediaan Barang</title>
-
-  <!-- Favicon icon -->
-  <link rel="icon" href="assets/img/favicon.png" type="image/x-icon" />
-
-  <!-- Fonts and icons -->
-  <script src="assets/js/plugin/webfont/webfont.min.js"></script>
-  <script>
-    WebFont.load({
-      google: { "families": ["Lato:300,400,700,900"] },
-      custom: { "families": ["Flaticon", "Font Awesome 5 Solid", "Font Awesome 5 Regular", "Font Awesome 5 Brands", "simple-line-icons"], urls: ['assets/css/fonts.min.css'] },
-      active: function () {
-        sessionStorage.fonts = true;
-      }
-    });
-  </script>
-
-  <!-- CSS Files -->
-  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
-  <link rel="stylesheet" href="assets/css/atlantis.min.css">
-  <link rel="stylesheet" href="assets/css/error.css">
+  <title>403 — Akses Ditolak</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f6f9;
+      color: #2a2f5b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      padding: 24px;
+    }
+    .error-card {
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+    }
+    h1 {
+      margin: 0;
+      font-size: 7.5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #6861ce;
+    }
+    h3 {
+      margin: 12px 0 8px;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    p {
+      margin: 0 0 24px;
+      font-size: 0.92rem;
+      color: #6c757d;
+    }
+    .btn-home {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 50px;
+      background: #6861ce;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-home:hover { background: #554ec1; }
+  </style>
 </head>
 
-<body class="error-page">
-  <div class="wrapper wrapper-error-page">
-    <div class="container animated fadeIn">
-      <h1>403</h1>
-      <h3>Access Forbidden !!</h3>
-      <div class="text-center pt-5">
-        <a href="index.php" class="btn btn-secondary btn-round">
-          <span class="btn-label"><i class="fas fa-home mr-2"></i></span> Kembali ke Aplikasi
-        </a>
-      </div>
-      <!-- footer -->
-      <div class="text-center pt-4">
-        <span>Copyright &copy; 2021 -</span>
-        <a href="http://www.codenull.com/" class="text-secondary">www.codenull.com</a>.
-      </div>
-    </div>
-  </div>
-
-  <!--   Core JS Files   -->
-  <script src="assets/js/core/jquery.3.2.1.min.js"></script>
-  <script src="assets/js/core/popper.min.js"></script>
-  <script src="assets/js/core/bootstrap.min.js"></script>
-
-  <!-- jQuery UI -->
-  <script src="assets/js/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js"></script>
-
-  <!-- Template JS -->
-  <script src="assets/js/ready.js"></script>
+<body>
+  <main class="error-card">
+    <h1>403</h1>
+    <h3>Akses Ditolak</h3>
+    <p>Anda tidak memiliki izin untuk mengakses halaman atau direktori ini.</p>
+    <a id="home-link" href="./index.php" class="btn-home">Kembali ke Aplikasi</a>
+  </main>
+  <script>
+    (function () {
+      var m = window.location.pathname.match(/^(.*?)(?:\/(?:modules|config|database|helper|vendor|assets|images)\/.*|\/[^\/]*)$/);
+      var base = (m && m[1]) ? m[1] : '';
+      document.getElementById('home-link').setAttribute('href', (base || '') + '/index.php');
+    })();
+  </script>
 </body>
 
 </html>

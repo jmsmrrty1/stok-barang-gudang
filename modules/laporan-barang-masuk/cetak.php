@@ -4,15 +4,17 @@ require_once "../../config/security.php";
 require_once "../../helper/fungsi_tanggal_indo.php";
 
 start_secure_session();
+send_security_headers(true);
 require_login();
 
-require_once "../../assets/js/plugin/dompdf/autoload.inc.php";
+require_once "../../vendor/dompdf/autoload.inc.php";
 use Dompdf\Dompdf;
 
-$tanggal_awal_sql  = parse_valid_date($_GET['tanggal_awal'] ?? '') ?? date('Y-m-d');
-$tanggal_akhir_sql = parse_valid_date($_GET['tanggal_akhir'] ?? '') ?? date('Y-m-d');
-if ($tanggal_awal_sql > $tanggal_akhir_sql) {
-  [$tanggal_awal_sql, $tanggal_akhir_sql] = [$tanggal_akhir_sql, $tanggal_awal_sql];
+$tanggal_awal_sql  = parse_valid_date($_GET['tanggal_awal'] ?? '');
+$tanggal_akhir_sql = parse_valid_date($_GET['tanggal_akhir'] ?? '');
+if ($tanggal_awal_sql === null || $tanggal_akhir_sql === null || $tanggal_awal_sql > $tanggal_akhir_sql) {
+  http_response_code(400);
+  exit('Parameter rentang tanggal laporan tidak valid.');
 }
 $tanggal_awal_lbl  = date('d-m-Y', strtotime($tanggal_awal_sql));
 $tanggal_akhir_lbl = date('d-m-Y', strtotime($tanggal_akhir_sql));

@@ -4,8 +4,10 @@ require_once "config/database.php";
 require_once "config/security.php";
 
 start_secure_session();
+send_security_headers(true);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf($_POST['csrf_token'] ?? '')) {
+  $_SESSION['login_error'] = 'Sesi formulir kedaluwarsa atau token keamanan tidak valid. Silakan coba lagi.';
   header('Location: login.php');
   exit;
 }
@@ -40,11 +42,13 @@ if ($data && password_verify($password, $data['password'])) {
   session_regenerate_id(true);
 
   // simpan hanya data session yang diperlukan (jangan simpan hash password)
-  $_SESSION['id_user']   = (int)$data['id_user'];
-  $_SESSION['nama_user'] = $data['nama_user'];
-  $_SESSION['username']  = $data['username'];
-  $_SESSION['hak_akses'] = $data['hak_akses'];
-  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+  $_SESSION['id_user']       = (int)$data['id_user'];
+  $_SESSION['nama_user']     = $data['nama_user'];
+  $_SESSION['username']      = $data['username'];
+  $_SESSION['hak_akses']     = $data['hak_akses'];
+  $_SESSION['pw_digest']     = hash('sha256', (string)$data['password']);
+  $_SESSION['last_activity'] = time();
+  $_SESSION['csrf_token']    = bin2hex(random_bytes(32));
 
   header('Location: main.php?module=dashboard&pesan=1');
   exit;

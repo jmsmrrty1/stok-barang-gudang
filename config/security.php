@@ -7,16 +7,41 @@ if (!function_exists('e')) {
   }
 }
 
+if (!function_exists('csv_safe')) {
+  /**
+   * Menetralkan potensi CSV/Excel Formula Injection untuk sel mentah CSV.
+   */
+  function csv_safe($value) {
+    $str = (string)$value;
+    if ($str !== '' && preg_match('/^[\s\x00-\x1F]*[=+\-@]/', $str)) {
+      return "'" . $str;
+    }
+    return $str;
+  }
+}
+
 if (!function_exists('e_excel')) {
   /**
    * Menetralkan potensi CSV/Excel Formula Injection sebelum escape HTML.
    */
   function e_excel($value) {
-    $str = (string)$value;
-    if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str)) {
-      $str = "'" . $str;
+    return e(csv_safe($value));
+  }
+}
+
+if (!function_exists('send_security_headers')) {
+  function send_security_headers($noStore = true) {
+    if (headers_sent()) {
+      return;
     }
-    return e($str);
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    if ($noStore) {
+      header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+      header('Pragma: no-cache');
+    }
   }
 }
 
@@ -82,8 +107,15 @@ if (!function_exists('sync_session_user')) {
     }
 
     $id_user = (int)$_SESSION['id_user'];
+    $idle_timeout = 1800; // 30 menit
+    if (!empty($_SESSION['last_activity']) && (time() - (int)$_SESSION['last_activity']) > $idle_timeout) {
+      destroy_session_and_cookie();
+      $valid = false;
+      return false;
+    }
+
     try {
-      $stmt = $mysqli->prepare("SELECT id_user, nama_user, username, hak_akses FROM tbl_user WHERE id_user = ? LIMIT 1");
+      $stmt = $mysqli->prepare("SELECT id_user, nama_user, username, password, hak_akses FROM tbl_user WHERE id_user = ? LIMIT 1");
       $stmt->bind_param('i', $id_user);
       $stmt->execute();
       $user = $stmt->get_result()->fetch_assoc();
@@ -99,10 +131,18 @@ if (!function_exists('sync_session_user')) {
       return false;
     }
 
-    $_SESSION['id_user']   = (int)$user['id_user'];
-    $_SESSION['nama_user'] = $user['nama_user'];
-    $_SESSION['username']  = $user['username'];
-    $_SESSION['hak_akses'] = $user['hak_akses'];
+    $current_digest = hash('sha256', (string)$user['password']);
+    if (empty($_SESSION['pw_digest']) || !hash_equals((string)$_SESSION['pw_digest'], $current_digest)) {
+      destroy_session_and_cookie();
+      $valid = false;
+      return false;
+    }
+
+    $_SESSION['id_user']       = (int)$user['id_user'];
+    $_SESSION['nama_user']     = $user['nama_user'];
+    $_SESSION['username']      = $user['username'];
+    $_SESSION['hak_akses']     = $user['hak_akses'];
+    $_SESSION['last_activity'] = time();
     $valid = true;
     return true;
   }
@@ -135,6 +175,23 @@ if (!function_exists('require_roles')) {
     require_login();
     if (!in_array($_SESSION['hak_akses'], $allowed_roles, true)) {
       header('Location: ' . $redirect);
+      exit;
+    }
+  }
+}
+
+if (!function_exists('require_ajax_roles')) {
+  function require_ajax_roles(array $allowed_roles) {
+    if (!is_logged_in()) {
+      http_response_code(401);
+      header('Content-Type: application/json; charset=UTF-8');
+      echo json_encode(['error' => 'Sesi login telah berakhir.']);
+      exit;
+    }
+    if (!in_array($_SESSION['hak_akses'], $allowed_roles, true)) {
+      http_response_code(403);
+      header('Content-Type: application/json; charset=UTF-8');
+      echo json_encode(['error' => 'Akses ditolak.']);
       exit;
     }
   }
@@ -297,20 +354,56 @@ if (!function_exists('record_exists')) {
   }
 }
 
-if (!function_exists('login_rate_limit_file')) {
-  function login_rate_limit_file($username) {
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    return rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gudang_rl_' . hash('sha256', $ip . '|' . strtolower((string)$username)) . '.json';
+if (!function_exists('login_rate_limit_file_for_key')) {
+  function login_rate_limit_file_for_key($key) {
+    return rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gudang_rl_' . hash('sha256', (string)$key) . '.json';
   }
 }
 
-if (!function_exists('login_rate_limit_blocked_seconds')) {
-  function login_rate_limit_blocked_seconds($username) {
-    $file = login_rate_limit_file($username);
+if (!function_exists('login_rate_limit_file')) {
+  function login_rate_limit_file($username) {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    return login_rate_limit_file_for_key($ip . '|' . strtolower((string)$username));
+  }
+}
+
+if (!function_exists('login_rate_limit_cleanup_stale')) {
+  function login_rate_limit_cleanup_stale() {
+    if (mt_rand(1, 20) !== 1) {
+      return;
+    }
+    $pattern = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gudang_rl_*.json';
+    $files = @glob($pattern);
+    if (!is_array($files)) {
+      return;
+    }
+    $cutoff = time() - 3600;
+    foreach ($files as $f) {
+      $mtime = @filemtime($f);
+      if ($mtime !== false && $mtime < $cutoff) {
+        @unlink($f);
+      }
+    }
+  }
+}
+
+if (!function_exists('login_rate_limit_blocked_seconds_for_file')) {
+  function login_rate_limit_blocked_seconds_for_file($file) {
     if (!is_file($file)) {
       return 0;
     }
-    $data = json_decode((string)@file_get_contents($file), true);
+    $fp = @fopen($file, 'rb');
+    if (!$fp) {
+      return 0;
+    }
+    $raw = '';
+    if (@flock($fp, LOCK_SH)) {
+      $raw = (string)stream_get_contents($fp);
+      @flock($fp, LOCK_UN);
+    }
+    @fclose($fp);
+
+    $data = json_decode($raw, true);
     if (!is_array($data)) {
       return 0;
     }
@@ -322,37 +415,61 @@ if (!function_exists('login_rate_limit_blocked_seconds')) {
   }
 }
 
-if (!function_exists('login_rate_limit_record_failure')) {
-  function login_rate_limit_record_failure($username) {
-    $file = login_rate_limit_file($username);
-    $now = time();
-    $window = 300; // 5 menit
-    $max_attempts = 5;
-    $block_duration = 60; // 60 detik
+if (!function_exists('login_rate_limit_blocked_seconds')) {
+  function login_rate_limit_blocked_seconds($username) {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $userBlocked = login_rate_limit_blocked_seconds_for_file(login_rate_limit_file($username));
+    $ipBlocked   = login_rate_limit_blocked_seconds_for_file(login_rate_limit_file_for_key('ip|' . $ip));
+    return max($userBlocked, $ipBlocked);
+  }
+}
 
-    $data = ['attempts' => [], 'blocked_until' => 0];
-    if (is_file($file)) {
-      $decoded = json_decode((string)@file_get_contents($file), true);
+if (!function_exists('login_rate_limit_record_for_file')) {
+  function login_rate_limit_record_for_file($file, $window, $max_attempts, $block_duration) {
+    $now = time();
+    $fp = @fopen($file, 'c+b');
+    if (!$fp) {
+      return;
+    }
+    if (@flock($fp, LOCK_EX)) {
+      $raw = (string)stream_get_contents($fp);
+      $data = ['attempts' => [], 'blocked_until' => 0];
+      $decoded = json_decode($raw, true);
       if (is_array($decoded)) {
         $data = array_merge($data, $decoded);
       }
+      $attempts = array_values(array_filter((array)$data['attempts'], function ($ts) use ($now, $window) {
+        return is_int($ts) && ($now - $ts) <= $window;
+      }));
+      $attempts[] = $now;
+      $blocked_until = (count($attempts) >= $max_attempts) ? ($now + $block_duration) : 0;
+
+      ftruncate($fp, 0);
+      rewind($fp);
+      fwrite($fp, (string)json_encode(['attempts' => $attempts, 'blocked_until' => $blocked_until]));
+      fflush($fp);
+      @flock($fp, LOCK_UN);
     }
+    @fclose($fp);
+  }
+}
 
-    $attempts = array_values(array_filter((array)$data['attempts'], function ($ts) use ($now, $window) {
-      return is_int($ts) && ($now - $ts) <= $window;
-    }));
-    $attempts[] = $now;
-
-    $blocked_until = (count($attempts) >= $max_attempts) ? ($now + $block_duration) : 0;
-    @file_put_contents($file, json_encode(['attempts' => $attempts, 'blocked_until' => $blocked_until]), LOCK_EX);
+if (!function_exists('login_rate_limit_record_failure')) {
+  function login_rate_limit_record_failure($username) {
+    login_rate_limit_cleanup_stale();
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    login_rate_limit_record_for_file(login_rate_limit_file($username), 300, 5, 60);
+    login_rate_limit_record_for_file(login_rate_limit_file_for_key('ip|' . $ip), 300, 20, 60);
   }
 }
 
 if (!function_exists('login_rate_limit_clear')) {
   function login_rate_limit_clear($username) {
-    $file = login_rate_limit_file($username);
-    if (is_file($file)) {
-      @unlink($file);
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    foreach ([login_rate_limit_file($username), login_rate_limit_file_for_key('ip|' . $ip)] as $file) {
+      if (is_file($file)) {
+        @unlink($file);
+      }
     }
   }
 }

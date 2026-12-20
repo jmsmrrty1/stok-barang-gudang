@@ -35,7 +35,14 @@ try {
   $stmt = $mysqli->prepare("DELETE FROM tbl_user WHERE id_user = ?");
   $stmt->bind_param('i', $id_user);
   $stmt->execute();
+  $affected = $stmt->affected_rows;
   $stmt->close();
+
+  if ($affected === 0) {
+    $_SESSION['flash_error'] = 'Data user tidak ditemukan.';
+    header('Location: ../../main.php?module=user');
+    exit;
+  }
 
   header('Location: ../../main.php?module=user&pesan=3');
   exit;

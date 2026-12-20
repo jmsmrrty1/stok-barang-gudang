@@ -9,7 +9,7 @@ require_post_csrf();
 if (isset($_POST['simpan'])) {
   $tanggal_masuk = parse_valid_date($_POST['tanggal'] ?? '');
   $barang        = trim((string)($_POST['barang'] ?? ''));
-  $jumlah        = filter_var($_POST['jumlah'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+  $jumlah        = filter_var($_POST['jumlah'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
 
   if ($tanggal_masuk === null) {
     $_SESSION['flash_error'] = 'Format tanggal masuk tidak valid.';

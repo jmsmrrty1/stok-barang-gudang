@@ -9,7 +9,7 @@ require_post_csrf();
 if (isset($_POST['simpan'])) {
   $nama_barang  = trim((string)($_POST['nama_barang'] ?? ''));
   $jenis        = (int)($_POST['jenis'] ?? 0);
-  $stok_minimum = filter_var($_POST['stok_minimum'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+  $stok_minimum = filter_var($_POST['stok_minimum'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
   $satuan       = (int)($_POST['satuan'] ?? 0);
 
   if ($nama_barang === '' || mb_strlen($nama_barang) > 100 || $jenis <= 0 || $satuan <= 0 || $stok_minimum === false) {
