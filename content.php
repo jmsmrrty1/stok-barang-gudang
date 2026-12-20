@@ -4,6 +4,7 @@
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
   // alihkan ke halaman error 404
   header('location: 404.html');
+  exit;
 }
 // jika file di include oleh file lain, tampilkan isi file
 else {

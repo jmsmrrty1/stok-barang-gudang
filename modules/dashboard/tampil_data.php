@@ -15,7 +15,7 @@ else {
       // tampilkan pesan selamat datang
       echo '<div class="alert alert-notify alert-secondary alert-dismissible fade show" role="alert">
               <span data-notify="icon" class="fas fa-user-alt"></span> 
-              <span data-notify="title" class="text-secondary">Hi! ' . $_SESSION['nama_user'] . '</span> 
+              <span data-notify="title" class="text-secondary">Hi! ' . e($_SESSION['nama_user']) . '</span> 
               <span data-notify="message">Selamat Datang di Aplikasi Persediaan Barang Gudang Material.</span>
               <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
@@ -252,11 +252,11 @@ else {
                 <!-- tampilkan data -->
                 <tr>
                   <td width="50" class="text-center"><?php echo $no++; ?></td>
-                  <td width="80" class="text-center"><?php echo $data['id_barang']; ?></td>
-                  <td width="200"><?php echo $data['nama_barang']; ?></td>
-                  <td width="150"><?php echo $data['nama_jenis']; ?></td>
-                  <td width="70" class="text-right"><span class="badge badge-warning"><?php echo $data['stok']; ?></span></td>
-                  <td width="70"><?php echo $data['nama_satuan']; ?></td>
+                  <td width="80" class="text-center"><?php echo e($data['id_barang']); ?></td>
+                  <td width="200"><?php echo e($data['nama_barang']); ?></td>
+                  <td width="150"><?php echo e($data['nama_jenis']); ?></td>
+                  <td width="70" class="text-right"><span class="badge badge-warning"><?php echo (int)$data['stok']; ?></span></td>
+                  <td width="70"><?php echo e($data['nama_satuan']); ?></td>
                 </tr>
               <?php } ?>
             </tbody>

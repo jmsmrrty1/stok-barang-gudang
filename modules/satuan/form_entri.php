@@ -32,6 +32,7 @@ else { ?>
       </div>
       <!-- form entri data -->
       <form action="modules/satuan/proses_entri.php" method="post" class="needs-validation" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="card-body">
           <div class="form-group">
             <label>Satuan <span class="text-danger">*</span></label>

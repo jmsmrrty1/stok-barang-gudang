@@ -10,13 +10,14 @@ else {
   // mengecek data GET "id_user"
   if (isset($_GET['id'])) {
     // ambil data GET dari tombol ubah
-    $id_user = $_GET['id'];
+    $id_user = (int)$_GET['id'];
 
-    // sql statement untuk menampilkan data dari tabel "tbl_user" berdasarkan "id_user"
-    $query = mysqli_query($mysqli, "SELECT id_user, nama_user, username, hak_akses FROM tbl_user WHERE id_user='$id_user'")
-                                    or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-    // ambil data hasil query
-    $data = mysqli_fetch_assoc($query);
+    // sql statement dengan prepared statement
+    $stmt = $mysqli->prepare("SELECT id_user, nama_user, username, hak_akses FROM tbl_user WHERE id_user = ? LIMIT 1");
+    $stmt->bind_param('i', $id_user);
+    $stmt->execute();
+    $data = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
   }
 ?>
   <div class="panel-header bg-secondary-gradient">
@@ -44,6 +45,7 @@ else {
       </div>
       <!-- form ubah data -->
       <form action="modules/user/proses_ubah.php" method="post" class="needs-validation" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="card-body">
           <input type="hidden" name="id_user" value="<?php echo $data['id_user']; ?>">
 

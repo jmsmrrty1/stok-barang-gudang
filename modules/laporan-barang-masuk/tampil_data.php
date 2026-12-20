@@ -86,7 +86,7 @@ else { ?>
               <div class="col-lg-3">
                 <div class="form-group">
                   <label>Tanggal Awal <span class="text-danger">*</span></label>
-                  <input type="text" name="tanggal_awal" class="form-control date-picker" autocomplete="off" value="<?php echo $tanggal_awal; ?>" required>
+                  <input type="text" name="tanggal_awal" class="form-control date-picker" autocomplete="off" value="<?php echo e($tanggal_awal); ?>" required>
                   <div class="invalid-feedback">Tanggal awal tidak boleh kosong.</div>
                 </div>
               </div>
@@ -94,7 +94,7 @@ else { ?>
               <div class="col-lg-3">
                 <div class="form-group">
                   <label>Tanggal Akhir <span class="text-danger">*</span></label>
-                  <input type="text" name="tanggal_akhir" class="form-control date-picker" autocomplete="off" value="<?php echo $tanggal_akhir; ?>" required>
+                  <input type="text" name="tanggal_akhir" class="form-control date-picker" autocomplete="off" value="<?php echo e($tanggal_akhir); ?>" required>
                   <div class="invalid-feedback">Tanggal akhir tidak boleh kosong.</div>
                 </div>
               </div>
@@ -109,7 +109,7 @@ else { ?>
               <div class="col-lg-2 pr-0">
                 <div class="form-group pt-3">
                   <!-- tombol cetak laporan -->
-                  <a href="modules/laporan-barang-masuk/cetak.php?tanggal_awal=<?php echo $tanggal_awal; ?>&tanggal_akhir=<?php echo $tanggal_akhir; ?>" target="_blank" class="btn btn-warning btn-round btn-block mt-4">
+                  <a href="modules/laporan-barang-masuk/cetak.php?tanggal_awal=<?php echo rawurlencode($tanggal_awal); ?>&tanggal_akhir=<?php echo rawurlencode($tanggal_akhir); ?>" target="_blank" class="btn btn-warning btn-round btn-block mt-4">
                     <span class="btn-label"><i class="fa fa-print mr-2"></i></span> Cetak
                   </a>
                 </div>
@@ -118,7 +118,7 @@ else { ?>
               <div class="col-lg-2 pl-0">
                 <div class="form-group pt-3">
                   <!-- tombol export laporan -->
-                  <a href="modules/laporan-barang-masuk/export.php?tanggal_awal=<?php echo $tanggal_awal; ?>&tanggal_akhir=<?php echo $tanggal_akhir; ?>" target="_blank" class="btn btn-success btn-round btn-block mt-4">
+                  <a href="modules/laporan-barang-masuk/export.php?tanggal_awal=<?php echo rawurlencode($tanggal_awal); ?>&tanggal_akhir=<?php echo rawurlencode($tanggal_akhir); ?>" target="_blank" class="btn btn-success btn-round btn-block mt-4">
                     <span class="btn-label"><i class="fa fa-file-excel mr-2"></i></span> Export
                   </a>
                 </div>
@@ -132,7 +132,7 @@ else { ?>
         <div class="card-header">
           <!-- judul tabel -->
           <div class="card-title">
-            <i class="fas fa-file-alt mr-2"></i> Laporan Data Barang Masuk Tanggal <strong><?php echo $tanggal_awal; ?></strong> s.d. <strong><?php echo $tanggal_akhir; ?></strong>
+            <i class="fas fa-file-alt mr-2"></i> Laporan Data Barang Masuk Tanggal <strong><?php echo e($tanggal_awal); ?></strong> s.d. <strong><?php echo e($tanggal_akhir); ?></strong>
           </div>
         </div>
         <div class="card-body">
@@ -151,31 +151,35 @@ else { ?>
               </thead>
               <tbody>
                 <?php
-                // ubah format tanggal menjadi Tahun-Bulan-Hari (Y-m-d)
-                $tanggal_awal  = date('Y-m-d', strtotime($tanggal_awal));
-                $tanggal_akhir = date('Y-m-d', strtotime($tanggal_akhir));
+                // ubah format tanggal menjadi Tahun-Bulan-Hari (Y-m-d) dengan validasi
+                $tanggal_awal_sql  = parse_report_date($tanggal_awal);
+                $tanggal_akhir_sql = parse_report_date($tanggal_akhir);
 
                 // variabel untuk nomor urut tabel
                 $no = 1;
 
-                // sql statement untuk menampilkan data dari tabel "tbl_barang_masuk", tabel "tbl_barang", dan tabel "tbl_satuan" berdasarkan "tanggal"
-                $query = mysqli_query($mysqli, "SELECT a.id_transaksi, a.tanggal, a.barang, a.jumlah, b.nama_barang, c.nama_satuan
-                                                FROM tbl_barang_masuk as a INNER JOIN tbl_barang as b INNER JOIN tbl_satuan as c 
-                                                ON a.barang=b.id_barang AND b.satuan=c.id_satuan 
-                                                WHERE a.tanggal BETWEEN '$tanggal_awal' AND '$tanggal_akhir' ORDER BY a.id_transaksi ASC")
-                                                or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-                // ambil data hasil query
-                while ($data = mysqli_fetch_assoc($query)) { ?>
+                // sql statement dengan prepared statement
+                $stmt = $mysqli->prepare("SELECT a.id_transaksi, a.tanggal, a.barang, a.jumlah, b.nama_barang, c.nama_satuan
+                                          FROM tbl_barang_masuk AS a
+                                          INNER JOIN tbl_barang AS b ON a.barang = b.id_barang
+                                          INNER JOIN tbl_satuan AS c ON b.satuan = c.id_satuan
+                                          WHERE a.tanggal BETWEEN ? AND ?
+                                          ORDER BY a.id_transaksi ASC");
+                $stmt->bind_param('ss', $tanggal_awal_sql, $tanggal_akhir_sql);
+                $stmt->execute();
+                $result = $stmt->get_result();
+                while ($data = $result->fetch_assoc()) { ?>
                   <!-- tampilkan data -->
                   <tr>
                     <td width="50" class="text-center"><?php echo $no++; ?></td>
-                    <td width="90" class="text-center"><?php echo $data['id_transaksi']; ?></td>
-                    <td width="70" class="text-center"><?php echo date('d-m-Y', strtotime($data['tanggal'])); ?></td>
-                    <td width="220"><?php echo $data['barang']; ?> - <?php echo $data['nama_barang']; ?></td>
-                    <td width="100" class="text-right"><?php echo number_format($data['jumlah'], 0, '', '.'); ?></td>
-                    <td width="60"><?php echo $data['nama_satuan']; ?></td>
+                    <td width="90" class="text-center"><?php echo e($data['id_transaksi']); ?></td>
+                    <td width="70" class="text-center"><?php echo e(date('d-m-Y', strtotime($data['tanggal']))); ?></td>
+                    <td width="220"><?php echo e($data['barang'] . ' - ' . $data['nama_barang']); ?></td>
+                    <td width="100" class="text-right"><?php echo number_format((int)$data['jumlah'], 0, '', '.'); ?></td>
+                    <td width="60"><?php echo e($data['nama_satuan']); ?></td>
                   </tr>
-                <?php } ?>
+                <?php }
+                $stmt->close(); ?>
               </tbody>
             </table>
           </div>

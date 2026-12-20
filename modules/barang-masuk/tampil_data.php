@@ -97,17 +97,21 @@ else {
                 <!-- tampilkan data -->
                 <tr>
                   <td width="50" class="text-center"><?php echo $no++; ?></td>
-                  <td width="90" class="text-center"><?php echo $data['id_transaksi']; ?></td>
-                  <td width="70" class="text-center"><?php echo date('d-m-Y', strtotime($data['tanggal'])); ?></td>
-                  <td width="220"><?php echo $data['barang']; ?> - <?php echo $data['nama_barang']; ?></td>
-                  <td width="100" class="text-right"><?php echo number_format($data['jumlah'], 0, '', '.'); ?></td>
-                  <td width="60"><?php echo $data['nama_satuan']; ?></td>
+                  <td width="90" class="text-center"><?php echo e($data['id_transaksi']); ?></td>
+                  <td width="70" class="text-center"><?php echo e(date('d-m-Y', strtotime($data['tanggal']))); ?></td>
+                  <td width="220"><?php echo e($data['barang'] . ' - ' . $data['nama_barang']); ?></td>
+                  <td width="100" class="text-right"><?php echo number_format((int)$data['jumlah'], 0, '', '.'); ?></td>
+                  <td width="60"><?php echo e($data['nama_satuan']); ?></td>
                   <td width="50" class="text-center">
                     <div>
-                      <!-- tombol hapus data -->
-                      <a href="modules/barang-masuk/proses_hapus.php?id=<?php echo $data['id_transaksi']; ?>" onclick="return confirm('Anda yakin ingin menghapus data barang masuk <?php echo $data['id_transaksi']; ?>?')" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">
-                        <i class="fas fa-trash fa-sm"></i>
-                      </a>
+                      <!-- tombol hapus data (POST + CSRF) -->
+                      <form action="modules/barang-masuk/proses_hapus.php" method="post" style="display:inline" onsubmit="return confirm('Anda yakin ingin menghapus data barang masuk <?php echo e(addslashes($data['id_transaksi'])); ?>?')">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo e($data['id_transaksi']); ?>">
+                        <button type="submit" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">
+                          <i class="fas fa-trash fa-sm"></i>
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>

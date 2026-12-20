@@ -1,28 +1,26 @@
 <?php
-// pengecekan ajax request untuk mencegah direct access file, agar file tidak bisa diakses secara langsung dari browser
-// jika ada ajax request
-if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && ($_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest')) {
-  // panggil file "database.php" untuk koneksi ke database
+session_start();
+
+if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && ($_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest')) {
   require_once "../../config/database.php";
+  require_once "../../config/security.php";
 
-  // mengecek data GET dari ajax
+  require_roles(['Administrator', 'Admin Gudang']);
+
   if (isset($_GET['id_barang'])) {
-    // ambil data GET dari ajax
-    $id_barang = $_GET['id_barang'];
+    $id_barang = trim((string)$_GET['id_barang']);
 
-    // sql statement untuk menampilkan data dari tabel "tbl_barang" dan tabel "tbl_satuan" berdasarkan "id_barang"
-    $query = mysqli_query($mysqli, "SELECT a.stok, b.nama_satuan FROM tbl_barang as a INNER JOIN tbl_satuan as b ON a.satuan=b.id_satuan 
-                                    WHERE id_barang='$id_barang'")
-                                    or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-    // ambil data hasil query
-    $data  = mysqli_fetch_assoc($query);
+    $stmt = $mysqli->prepare("SELECT a.stok, b.nama_satuan FROM tbl_barang AS a INNER JOIN tbl_satuan AS b ON a.satuan = b.id_satuan WHERE a.id_barang = ? LIMIT 1");
+    $stmt->bind_param('s', $id_barang);
+    $stmt->execute();
+    $data = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 
-    // kirimkan data
-    echo json_encode($data);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($data ?: null);
+    exit;
   }
-}
-// jika tidak ada ajax request
-else {
-  // alihkan ke halaman error 404
-  header('location: ../../404.html');
+} else {
+  header('Location: ../../404.html');
+  exit;
 }

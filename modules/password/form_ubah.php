@@ -73,6 +73,7 @@ else {
       </div>
       <!-- form ubah data -->
       <form action="modules/password/proses_ubah.php" method="post" class="needs-validation" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="card-body">
           <div class="form-group">
             <label>Password Lama <span class="text-danger">*</span></label>

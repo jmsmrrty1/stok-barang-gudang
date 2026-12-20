@@ -1,0 +1,5 @@
+# Nonaktifkan eksekusi skrip di folder upload gambar
+<FilesMatch "\.(php|php5|php7|php8|phtml|phar|pl|py|jsp|asp|sh|cgi)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI -Indexes

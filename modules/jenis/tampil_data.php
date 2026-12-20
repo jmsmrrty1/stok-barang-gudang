@@ -49,7 +49,7 @@ else {
     // jika pesan = 4
     elseif ($_GET['pesan'] == 4) {
       // ambil data GET dari proses simpan/ubah
-      $jenis = $_GET['jenis'];
+      $jenis = e($_GET['jenis'] ?? '');
       // tampilkan pesan gagal simpan data
       echo '<div class="alert alert-notify alert-danger alert-dismissible fade show" role="alert">
               <span data-notify="icon" class="fas fa-times"></span> 
@@ -132,17 +132,21 @@ else {
                 <!-- tampilkan data -->
                 <tr>
                   <td width="30" class="text-center"><?php echo $no++; ?></td>
-                  <td width="300"><?php echo $data['nama_jenis']; ?></td>
+                  <td width="300"><?php echo e($data['nama_jenis']); ?></td>
                   <td width="70" class="text-center">
                     <div>
                       <!-- tombol ubah data -->
-                      <a href="?module=form_ubah_jenis&id=<?php echo $data['id_jenis']; ?>" class="btn btn-icon btn-round btn-secondary btn-sm mr-md-1" data-toggle="tooltip" data-placement="top" title="Ubah">
+                      <a href="?module=form_ubah_jenis&id=<?php echo (int)$data['id_jenis']; ?>" class="btn btn-icon btn-round btn-secondary btn-sm mr-md-1" data-toggle="tooltip" data-placement="top" title="Ubah">
                         <i class="fas fa-pencil-alt fa-sm"></i>
                       </a>
-                      <!-- tombol hapus data -->
-                      <a href="modules/jenis/proses_hapus.php?id=<?php echo $data['id_jenis']; ?>" onclick="return confirm('Anda yakin ingin menghapus data jenis barang <?php echo $data['nama_jenis']; ?>?')" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">
-                        <i class="fas fa-trash fa-sm"></i>
-                      </a>
+                      <!-- tombol hapus data (POST + CSRF) -->
+                      <form action="modules/jenis/proses_hapus.php" method="post" style="display:inline" onsubmit="return confirm('Anda yakin ingin menghapus data jenis barang <?php echo e(addslashes($data['nama_jenis'])); ?>?')">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo (int)$data['id_jenis']; ?>">
+                        <button type="submit" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">
+                          <i class="fas fa-trash fa-sm"></i>
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>

@@ -10,16 +10,18 @@ else {
   // mengecek data GET "id_barang"
   if (isset($_GET['id'])) {
     // ambil data GET dari tombol ubah
-    $id_barang = $_GET['id'];
+    $id_barang = trim((string)$_GET['id']);
 
-    // sql statement untuk menampilkan data dari tabel "tbl_barang", tabel "tbl_jenis", dan tabel "tbl_satuan" berdasarkan "id_barang"
-    $query = mysqli_query($mysqli, "SELECT a.id_barang, a.nama_barang, a.jenis, a.stok_minimum, a.stok, a.satuan, a.foto, b.nama_jenis, c.nama_satuan
-                                    FROM tbl_barang as a INNER JOIN tbl_jenis as b INNER JOIN tbl_satuan as c 
-                                    ON a.jenis=b.id_jenis AND a.satuan=c.id_satuan 
-                                    WHERE a.id_barang='$id_barang'")
-                                    or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-    // ambil data hasil query
-    $data = mysqli_fetch_assoc($query);
+    // sql statement dengan prepared statement
+    $stmt = $mysqli->prepare("SELECT a.id_barang, a.nama_barang, a.jenis, a.stok_minimum, a.stok, a.satuan, a.foto, b.nama_jenis, c.nama_satuan
+                              FROM tbl_barang AS a
+                              INNER JOIN tbl_jenis AS b ON a.jenis = b.id_jenis
+                              INNER JOIN tbl_satuan AS c ON a.satuan = c.id_satuan
+                              WHERE a.id_barang = ? LIMIT 1");
+    $stmt->bind_param('s', $id_barang);
+    $stmt->execute();
+    $data = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
   }
 ?>
   <!-- menampilkan pesan kesalahan unggah file -->
@@ -50,6 +52,7 @@ else {
       </div>
       <!-- form ubah data -->
       <form action="modules/barang/proses_ubah.php" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="card-body">
           <div class="row">
             <div class="col-md-7">

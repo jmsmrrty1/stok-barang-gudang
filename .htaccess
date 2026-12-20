@@ -1,10 +1,10 @@
 <IfModule mod_rewrite.c>
 RewriteEngine on
 
-# Membuat halaman khusus yang berisi pesan kesalahan 
-ErrorDocument 404 http://localhost/iStudio/Project-PHP/PHP-Native-MySQLi/aplikasi-persediaan-barang-gudang-material-dengan-PHP8-dan-MySQLi/404.html
-ErrorDocument 403 http://localhost/iStudio/Project-PHP/PHP-Native-MySQLi/aplikasi-persediaan-barang-gudang-material-dengan-PHP8-dan-MySQLi/403.html
+# Membuat halaman khusus yang berisi pesan kesalahan (relative path)
+ErrorDocument 404 /gudang/404.html
+ErrorDocument 403 /gudang/403.html
 
-# Memproteksi direktori pada aplikasi 
-Options All -Indexes
+# Memproteksi direktori pada aplikasi
+Options -Indexes
 </IfModule>

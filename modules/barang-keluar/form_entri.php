@@ -35,6 +35,7 @@ else { ?>
       </div>
       <!-- form entri data -->
       <form action="modules/barang-keluar/proses_entri.php" method="post" class="needs-validation" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="card-body">
           <div class="row">
             <div class="col-md-7">

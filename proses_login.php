@@ -1,52 +1,47 @@
 <?php
 // panggil file "database.php" untuk koneksi ke database
 require_once "config/database.php";
+require_once "config/security.php";
 
-// ambil data hasil submit dari form
-$username = mysqli_real_escape_string($mysqli, $_POST['username']);
-$password = mysqli_real_escape_string($mysqli, $_POST['password']);
-
-// sql statement untuk menampilkan data dari tabel "tbl_user" berdasarkan "username"
-$query = mysqli_query($mysqli, "SELECT * FROM tbl_user WHERE username='$username'")
-                                or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-// ambil jumlah baris data hasil query
-$rows = mysqli_num_rows($query);
-
-// cek hasil query
-// jika data "username" ada, lanjutkan untuk pengecekan "password"
-if ($rows <> 0) {
-  // ambil data hasil query
-  $data = mysqli_fetch_assoc($query);
-  // tampilkan data "password" dari database
-  $password_hash = $data['password'];
-
-  /* 	
-		validasi password saat login menggunakan password_verify()
-		$password	      ---> password yang diinputkan user melalui form login
-		$password_hash  ---> password user dalam database 
-	*/
-  // jika password valid
-  if (password_verify($password, $password_hash)) {
-    // mengaktifkan session
-    session_start();
-    // membuat session user
-    $_SESSION['id_user']   = $data['id_user'];
-    $_SESSION['nama_user'] = $data['nama_user'];
-    $_SESSION['username']  = $data['username'];
-    $_SESSION['password']  = $data['password'];
-    $_SESSION['hak_akses'] = $data['hak_akses'];
-
-    // lalu alihkan ke halaman dashboard dan tampilkan pesan selamat datang
-    header('location: main.php?module=dashboard&pesan=1');
-  }
-  // jika password tidak valid
-  else {
-    // alihkan ke halaman login dan tampilkan pesan gagal login
-    header('location: login.php?pesan=1');
-  }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  header('Location: login.php');
+  exit;
 }
-// jika data "username" tidak ada
-else {
-  // alihkan ke halaman login dan tampilkan pesan gagal login
-  header('location: login.php?pesan=1');
+
+// ambil data hasil submit dari form (jangan escape password mentah!)
+$username = trim((string)($_POST['username'] ?? ''));
+$password = (string)($_POST['password'] ?? '');
+
+if ($username === '' || $password === '') {
+  header('Location: login.php?pesan=1');
+  exit;
 }
+
+// sql statement dengan prepared statement
+$stmt = $mysqli->prepare("SELECT id_user, nama_user, username, password, hak_akses FROM tbl_user WHERE username = ? LIMIT 1");
+if (!$stmt) {
+  die('Ada kesalahan pada query login.');
+}
+$stmt->bind_param('s', $username);
+$stmt->execute();
+$result = $stmt->get_result();
+$data = $result->fetch_assoc();
+$stmt->close();
+
+// cek hasil query dan verifikasi password
+if ($data && password_verify($password, $data['password'])) {
+  session_start();
+  session_regenerate_id(true);
+
+  // simpan hanya data session yang diperlukan (jangan simpan hash password)
+  $_SESSION['id_user']   = $data['id_user'];
+  $_SESSION['nama_user'] = $data['nama_user'];
+  $_SESSION['username']  = $data['username'];
+  $_SESSION['hak_akses'] = $data['hak_akses'];
+
+  header('Location: main.php?module=dashboard&pesan=1');
+  exit;
+}
+
+header('Location: login.php?pesan=1');
+exit;

@@ -1,14 +1,11 @@
 <?php
 session_start();      // mengaktifkan session
+require_once "config/security.php";
 
-// pengecekan session login user 
-// jika user belum login
-if (empty($_SESSION['username']) && empty($_SESSION['password'])) {
-  // alihkan ke halaman login dan tampilkan pesan peringatan login
-  header('location: login.php?pesan=2');
-}
+// pengecekan session login user
+require_login('login.php?pesan=2');
 // jika user sudah login, tampilkan halaman konten
-else { ?>
+{ ?>
   <!DOCTYPE html>
   <html lang="en">
 
@@ -98,8 +95,8 @@ else { ?>
                     <div class="user-box">
                       <div class="avatar-lg"><img src="assets/img/avatar-2.png" alt="image profile" class="avatar-img rounded"></div>
                       <div class="u-text pt-1">
-                        <h4><?php echo $_SESSION['nama_user']; ?></h4>
-                        <p class="text-muted"><?php echo $_SESSION['hak_akses']; ?></p>
+                        <h4><?php echo e($_SESSION['nama_user']); ?></h4>
+                        <p class="text-muted"><?php echo e($_SESSION['hak_akses']); ?></p>
                       </div>
                     </div>
                   </li>
@@ -134,8 +131,8 @@ else { ?>
               <div class="info">
                 <a>
                   <span>
-                    <?php echo $_SESSION['nama_user']; ?>
-                    <span class="user-level"><?php echo $_SESSION['hak_akses']; ?></span>
+                    <?php echo e($_SESSION['nama_user']); ?>
+                    <span class="user-level"><?php echo e($_SESSION['hak_akses']); ?></span>
                   </span>
                 </a>
               </div>
@@ -156,6 +153,18 @@ else { ?>
         <!-- Main Content -->
         <div class="content">
 
+          <!-- tampilkan flash error server-side bila ada -->
+          <?php if (!empty($_SESSION['flash_error'])) { ?>
+            <div class="alert alert-notify alert-danger alert-dismissible fade show" role="alert">
+              <span data-notify="icon" class="fas fa-times"></span>
+              <span data-notify="title" class="text-danger">Gagal!</span>
+              <span data-notify="message"><?php echo e($_SESSION['flash_error']); ?></span>
+              <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <?php unset($_SESSION['flash_error']); ?>
+          <?php } ?>
           <!-- panggil file "content.php" untuk menampilkan halaman konten -->
           <?php include "content.php"; ?>
 

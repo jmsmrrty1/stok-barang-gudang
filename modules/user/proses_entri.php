@@ -1,58 +1,47 @@
 <?php
-session_start();      // mengaktifkan session
+session_start();
 
-// pengecekan session login user 
-// jika user belum login
-if (empty($_SESSION['username']) && empty($_SESSION['password'])) {
-  // alihkan ke halaman login dan tampilkan pesan peringatan login
-  header('location: ../../login.php?pesan=2');
-}
-// jika user sudah login, maka jalankan perintah untuk insert
-else {
-  // panggil file "database.php" untuk koneksi ke database
-  require_once "../../config/database.php";
+require_once "../../config/database.php";
+require_once "../../config/security.php";
 
-  // mengecek data hasil submit dari form
-  if (isset($_POST['simpan'])) {
-    // ambil data hasil submit dari form
-    $nama_user = mysqli_real_escape_string($mysqli, trim($_POST['nama_user']));
-    $username  = mysqli_real_escape_string($mysqli, trim($_POST['username']));
-    $password  = mysqli_real_escape_string($mysqli, $_POST['password']);
-    $hak_akses = mysqli_real_escape_string($mysqli, trim($_POST['hak_akses']));
+require_roles(['Administrator']);
+require_post_csrf();
 
-    // enkripsi password menggunakan password_hash()
-    // tentukan cost (menentukan seberapa banyak proses hash dilakukan)
-    $option = [
-      'cost' => 12,
-    ];
-    // hashing password
-    $password_hash = password_hash($password, PASSWORD_DEFAULT, $option);
+if (isset($_POST['simpan'])) {
+  $nama_user = trim((string)($_POST['nama_user'] ?? ''));
+  $username  = trim((string)($_POST['username'] ?? ''));
+  $password  = (string)($_POST['password'] ?? '');
+  $hak_akses = trim((string)($_POST['hak_akses'] ?? ''));
 
-    // mengecek "username" untuk mencegah data duplikat
-    // sql statement untuk menampilkan data "username" dari tabel "tbl_user" berdasarkan input "username"
-    $query = mysqli_query($mysqli, "SELECT username FROM tbl_user WHERE username='$username'")
-                                    or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-    // ambil jumlah baris data hasil query
-    $rows = mysqli_num_rows($query);
-
-    // cek hasil query
-    // jika "username" sudah ada di tabel "tbl_user"
-    if ($rows <> 0) {
-      // alihkan ke halaman user dan tampilkan pesan gagal simpan data
-      header("location: ../../main.php?module=user&pesan=4&username=$username");
-    }
-    // jika "username" belum ada di tabel "tbl_user"
-    else {
-      // sql statement untuk insert data ke tabel "tbl_user"
-      $insert = mysqli_query($mysqli, "INSERT INTO tbl_user(nama_user, username, password, hak_akses)
-                                       VALUES('$nama_user', '$username', '$password_hash', '$hak_akses')")
-                                       or die('Ada kesalahan pada query insert : ' . mysqli_error($mysqli));
-      // cek query
-      // jika proses insert berhasil
-      if ($insert) {
-        // alihkan ke halaman user dan tampilkan pesan berhasil simpan data
-        header('location: ../../main.php?module=user&pesan=1');
-      }
-    }
+  $allowed_roles = ['Administrator', 'Admin Gudang', 'Kepala Gudang'];
+  if ($nama_user === '' || $username === '' || $password === '' || !in_array($hak_akses, $allowed_roles, true)) {
+    header('Location: ../../main.php?module=form_entri_user');
+    exit;
   }
+
+  $stmt = $mysqli->prepare("SELECT 1 FROM tbl_user WHERE username = ? LIMIT 1");
+  $stmt->bind_param('s', $username);
+  $stmt->execute();
+  $exists = $stmt->get_result()->num_rows > 0;
+  $stmt->close();
+
+  if ($exists) {
+    header('Location: ../../main.php?module=user&pesan=4&username=' . rawurlencode($username));
+    exit;
+  }
+
+  $password_hash = password_hash($password, PASSWORD_DEFAULT, ['cost' => 12]);
+  $stmt = $mysqli->prepare("INSERT INTO tbl_user (nama_user, username, password, hak_akses) VALUES (?, ?, ?, ?)");
+  $stmt->bind_param('ssss', $nama_user, $username, $password_hash, $hak_akses);
+  $ok = $stmt->execute();
+  $stmt->close();
+
+  if ($ok) {
+    header('Location: ../../main.php?module=user&pesan=1');
+    exit;
+  }
+  die('Ada kesalahan pada query insert user.');
 }
+
+header('Location: ../../main.php?module=user');
+exit;

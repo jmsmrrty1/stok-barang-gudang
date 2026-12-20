@@ -1,37 +1,36 @@
 <?php
-session_start();      // mengaktifkan session
+session_start();
 
-// pengecekan session login user 
-// jika user belum login
-if (empty($_SESSION['username']) && empty($_SESSION['password'])) {
-  // alihkan ke halaman login dan tampilkan pesan peringatan login
-  header('location: ../../login.php?pesan=2');
-}
-// jika user sudah login, maka jalankan perintah untuk insert
-else {
-  // panggil file "database.php" untuk koneksi ke database
-  require_once "../../config/database.php";
+require_once "../../config/database.php";
+require_once "../../config/security.php";
 
-  // mengecek data hasil submit dari form
-  if (isset($_POST['simpan'])) {
-    // ambil data hasil submit dari form
-    $id_transaksi  = mysqli_real_escape_string($mysqli, $_POST['id_transaksi']);
-    $tanggal       = mysqli_real_escape_string($mysqli, trim($_POST['tanggal']));
-    $barang        = mysqli_real_escape_string($mysqli, $_POST['barang']);
-    $jumlah        = mysqli_real_escape_string($mysqli, $_POST['jumlah']);
+require_roles(['Administrator', 'Admin Gudang']);
+require_post_csrf();
 
-    // ubah format tanggal menjadi Tahun-Bulan-Hari (Y-m-d) sebelum disimpan ke database
-    $tanggal_masuk = date('Y-m-d', strtotime($tanggal));
+if (isset($_POST['simpan'])) {
+  $id_transaksi  = trim((string)($_POST['id_transaksi'] ?? ''));
+  $tanggal_masuk = parse_report_date($_POST['tanggal'] ?? '');
+  $barang        = trim((string)($_POST['barang'] ?? ''));
+  $jumlah        = (int)($_POST['jumlah'] ?? 0);
 
-    // sql statement untuk insert data ke tabel "tbl_barang_masuk"
-    $insert = mysqli_query($mysqli, "INSERT INTO tbl_barang_masuk(id_transaksi, tanggal, barang, jumlah) 
-                                     VALUES('$id_transaksi', '$tanggal_masuk', '$barang', '$jumlah')")
-                                     or die('Ada kesalahan pada query insert : ' . mysqli_error($mysqli));
-    // cek query
-    // jika proses insert berhasil
-    if ($insert) {
-      // alihkan ke halaman barang masuk dan tampilkan pesan berhasil simpan data
-      header('location: ../../main.php?module=barang_masuk&pesan=1');
-    }
+  if ($id_transaksi === '' || $barang === '' || $jumlah <= 0) {
+    $_SESSION['flash_error'] = 'Data barang masuk tidak valid. Jumlah harus lebih dari 0.';
+    header('Location: ../../main.php?module=form_entri_barang_masuk');
+    exit;
   }
+
+  $stmt = $mysqli->prepare("INSERT INTO tbl_barang_masuk (id_transaksi, tanggal, barang, jumlah) VALUES (?, ?, ?, ?)");
+  $stmt->bind_param('sssi', $id_transaksi, $tanggal_masuk, $barang, $jumlah);
+  $ok = $stmt->execute();
+  $stmt->close();
+
+  if ($ok) {
+    header('Location: ../../main.php?module=barang_masuk&pesan=1');
+    exit;
+  }
+
+  die('Ada kesalahan pada query insert barang masuk.');
 }
+
+header('Location: ../../main.php?module=barang_masuk');
+exit;

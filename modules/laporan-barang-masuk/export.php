@@ -1,37 +1,26 @@
 <?php
-session_start();      // mengaktifkan session
+session_start();
 
-// pengecekan session login user 
-// jika user belum login
-if (empty($_SESSION['username']) && empty($_SESSION['password'])) {
-  // alihkan ke halaman login dan tampilkan pesan peringatan login
-  header('location: ../../login.php?pesan=2');
-}
-// jika user sudah login, maka jalankan perintah untuk export
-else {
-  // panggil file "database.php" untuk koneksi ke database
-  require_once "../../config/database.php";
-  // panggil file "fungsi_tanggal_indo.php" untuk membuat format tanggal indonesia
-  require_once "../../helper/fungsi_tanggal_indo.php";
+require_once "../../config/database.php";
+require_once "../../config/security.php";
+require_once "../../helper/fungsi_tanggal_indo.php";
 
-  // ambil data GET dari tombol export
-  $tanggal_awal  = $_GET['tanggal_awal'];
-  $tanggal_akhir = $_GET['tanggal_akhir'];
+require_login();
 
-  // fungsi header untuk mengirimkan raw data excel
-  header("Content-type: application/vnd-ms-excel");
-  // mendefinisikan nama file hasil ekspor "Laporan Data Barang Masuk.xls"
-  header("Content-Disposition: attachment; filename=Laporan Data Barang Masuk.xls");
+$tanggal_awal_sql  = parse_report_date($_GET['tanggal_awal'] ?? '');
+$tanggal_akhir_sql = parse_report_date($_GET['tanggal_akhir'] ?? '');
+$tanggal_awal_lbl  = date('d-m-Y', strtotime($tanggal_awal_sql));
+$tanggal_akhir_lbl = date('d-m-Y', strtotime($tanggal_akhir_sql));
+
+header("Content-type: application/vnd-ms-excel");
+header("Content-Disposition: attachment; filename=Laporan Data Barang Masuk.xls");
 ?>
-  <!-- halaman HTML yang akan diexport ke excel -->
-  <!-- judul tabel -->
   <center>
     <h4>
       LAPORAN DATA BARANG MASUK<br>
-      Tanggal <?php echo $tanggal_awal; ?> s.d <?php echo $tanggal_akhir; ?>
+      Tanggal <?php echo e($tanggal_awal_lbl); ?> s.d <?php echo e($tanggal_akhir_lbl); ?>
     </h4>
   </center>
-  <!-- tabel untuk menampilkan data dari database -->
   <table border="1">
     <thead>
       <tr style="background-color:#6861ce;color:#fff">
@@ -45,33 +34,29 @@ else {
     </thead>
     <tbody>
       <?php
-      // ubah format tanggal menjadi Tahun-Bulan-Hari (Y-m-d)
-      $tanggal_awal  = date('Y-m-d', strtotime($tanggal_awal));
-      $tanggal_akhir = date('Y-m-d', strtotime($tanggal_akhir));
+      $stmt = $mysqli->prepare("SELECT a.id_transaksi, a.tanggal, a.barang, a.jumlah, b.nama_barang, c.nama_satuan
+                                FROM tbl_barang_masuk AS a
+                                INNER JOIN tbl_barang AS b ON a.barang = b.id_barang
+                                INNER JOIN tbl_satuan AS c ON b.satuan = c.id_satuan
+                                WHERE a.tanggal BETWEEN ? AND ?
+                                ORDER BY a.id_transaksi ASC");
+      $stmt->bind_param('ss', $tanggal_awal_sql, $tanggal_akhir_sql);
+      $stmt->execute();
+      $result = $stmt->get_result();
 
-      // variabel untuk nomor urut tabel 
       $no = 1;
-
-      // sql statement untuk menampilkan data dari tabel "tbl_barang_masuk", tabel "tbl_barang", dan tabel "tbl_satuan" berdasarkan "tanggal"
-      $query = mysqli_query($mysqli, "SELECT a.id_transaksi, a.tanggal, a.barang, a.jumlah, b.nama_barang, c.nama_satuan
-                                      FROM tbl_barang_masuk as a INNER JOIN tbl_barang as b INNER JOIN tbl_satuan as c 
-                                      ON a.barang=b.id_barang AND b.satuan=c.id_satuan 
-                                      WHERE a.tanggal BETWEEN '$tanggal_awal' AND '$tanggal_akhir' ORDER BY a.id_transaksi ASC")
-                                      or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-      // ambil data hasil query
-      while ($data = mysqli_fetch_assoc($query)) { ?>
-        <!-- tampilkan data -->
+      while ($data = $result->fetch_assoc()) { ?>
         <tr>
           <td width="70" align="center"><?php echo $no++; ?></td>
-          <td width="150" align="center"><?php echo $data['id_transaksi']; ?></td>
-          <td width="130" align="center"><?php echo date('d-m-Y', strtotime($data['tanggal'])); ?></td>
-          <td width="300"><?php echo $data['barang']; ?> - <?php echo $data['nama_barang']; ?></td>
-          <td width="130" align="right"><?php echo number_format($data['jumlah'], 0, '', '.'); ?></td>
-          <td width="130"><?php echo $data['nama_satuan']; ?></td>
+          <td width="150" align="center"><?php echo e($data['id_transaksi']); ?></td>
+          <td width="130" align="center"><?php echo e(date('d-m-Y', strtotime($data['tanggal']))); ?></td>
+          <td width="300"><?php echo e($data['barang'] . ' - ' . $data['nama_barang']); ?></td>
+          <td width="130" align="right"><?php echo number_format((int)$data['jumlah'], 0, '', '.'); ?></td>
+          <td width="130"><?php echo e($data['nama_satuan']); ?></td>
         </tr>
-      <?php } ?>
+      <?php }
+      $stmt->close(); ?>
     </tbody>
   </table>
   <br>
-  <div style="text-align:right">............, <?php echo tanggal_indo(date('Y-m-d')); ?></div>
-<?php } ?>
+  <div style="text-align:right">............, <?php echo e(tanggal_indo(date('Y-m-d'))); ?></div>

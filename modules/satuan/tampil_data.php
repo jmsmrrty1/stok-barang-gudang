@@ -49,7 +49,7 @@ else {
     // jika pesan = 4
     elseif ($_GET['pesan'] == 4) {
       // ambil data GET dari proses simpan/ubah
-      $satuan = $_GET['satuan'];
+      $satuan = e($_GET['satuan'] ?? '');
       // tampilkan pesan gagal simpan data
       echo '<div class="alert alert-notify alert-danger alert-dismissible fade show" role="alert">
               <span data-notify="icon" class="fas fa-times"></span> 
@@ -132,17 +132,21 @@ else {
                 <!-- tampilkan data -->
                 <tr>
                   <td width="30" class="text-center"><?php echo $no++; ?></td>
-                  <td width="300"><?php echo $data['nama_satuan']; ?></td>
+                  <td width="300"><?php echo e($data['nama_satuan']); ?></td>
                   <td width="70" class="text-center">
                     <div>
                       <!-- tombol ubah data -->
-                      <a href="?module=form_ubah_satuan&id=<?php echo $data['id_satuan']; ?>" class="btn btn-icon btn-round btn-secondary btn-sm mr-md-1" data-toggle="tooltip" data-placement="top" title="Ubah">
+                      <a href="?module=form_ubah_satuan&id=<?php echo (int)$data['id_satuan']; ?>" class="btn btn-icon btn-round btn-secondary btn-sm mr-md-1" data-toggle="tooltip" data-placement="top" title="Ubah">
                         <i class="fas fa-pencil-alt fa-sm"></i>
                       </a>
-                      <!-- tombol hapus data -->
-                      <a href="modules/satuan/proses_hapus.php?id=<?php echo $data['id_satuan']; ?>" onclick="return confirm('Anda yakin ingin menghapus data satuan <?php echo $data['nama_satuan']; ?>?')" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">
-                        <i class="fas fa-trash fa-sm"></i>
-                      </a>
+                      <!-- tombol hapus data (POST + CSRF) -->
+                      <form action="modules/satuan/proses_hapus.php" method="post" style="display:inline" onsubmit="return confirm('Anda yakin ingin menghapus data satuan <?php echo e(addslashes($data['nama_satuan'])); ?>?')">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo (int)$data['id_satuan']; ?>">
+                        <button type="submit" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">
+                          <i class="fas fa-trash fa-sm"></i>
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>

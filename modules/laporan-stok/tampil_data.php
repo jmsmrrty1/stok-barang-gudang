@@ -82,7 +82,7 @@ else { ?>
                 <div class="form-group">
                   <label>Stok <span class="text-danger">*</span></label>
                   <select name="stok" class="form-control chosen-select" autocomplete="off" required>
-                    <option value="<?php echo $_POST['stok']; ?>"><?php echo $_POST['stok']; ?></option>
+                    <option value="<?php echo e($stok); ?>"><?php echo e($stok); ?></option>
                     <option disabled value="">-- Pilih --</option>
                     <option value="Seluruh">Seluruh</option>
                     <option value="Minimum">Minimum</option>
@@ -101,7 +101,7 @@ else { ?>
               <div class="col-lg-2 pr-0">
                 <div class="form-group pt-3">
                   <!-- tombol cetak laporan -->
-                  <a href="modules/laporan-stok/cetak.php?stok=<?php echo $stok; ?>" target="_blank" class="btn btn-warning btn-round btn-block mt-4">
+                  <a href="modules/laporan-stok/cetak.php?stok=<?php echo rawurlencode($stok); ?>" target="_blank" class="btn btn-warning btn-round btn-block mt-4">
                     <span class="btn-label"><i class="fa fa-print mr-2"></i></span> Cetak
                   </a>
                 </div>
@@ -110,7 +110,7 @@ else { ?>
               <div class="col-lg-2 pl-0">
                 <div class="form-group pt-3">
                   <!-- tombol export laporan -->
-                  <a href="modules/laporan-stok/export.php?stok=<?php echo $stok; ?>" target="_blank" class="btn btn-success btn-round btn-block mt-4">
+                  <a href="modules/laporan-stok/export.php?stok=<?php echo rawurlencode($stok); ?>" target="_blank" class="btn btn-success btn-round btn-block mt-4">
                     <span class="btn-label"><i class="fa fa-file-excel mr-2"></i></span> Export
                   </a>
                 </div>

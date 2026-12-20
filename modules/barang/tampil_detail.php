@@ -10,16 +10,18 @@ else {
   // mengecek data GET "id_barang"
   if (isset($_GET['id'])) {
     // ambil data GET dari tombol detail
-    $id_barang = $_GET['id'];
+    $id_barang = trim((string)$_GET['id']);
 
-    // sql statement untuk menampilkan data dari tabel "tbl_barang", tabel "tbl_jenis", dan tabel "tbl_satuan" berdasarkan "id_barang"
-    $query = mysqli_query($mysqli, "SELECT a.id_barang, a.nama_barang, a.jenis, a.stok_minimum, a.stok, a.satuan, a.foto, b.nama_jenis, c.nama_satuan
-                                    FROM tbl_barang as a INNER JOIN tbl_jenis as b INNER JOIN tbl_satuan as c 
-                                    ON a.jenis=b.id_jenis AND a.satuan=c.id_satuan 
-                                    WHERE a.id_barang='$id_barang'")
-                                    or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-    // ambil data hasil query
-    $data = mysqli_fetch_assoc($query);
+    // sql statement dengan prepared statement
+    $stmt = $mysqli->prepare("SELECT a.id_barang, a.nama_barang, a.jenis, a.stok_minimum, a.stok, a.satuan, a.foto, b.nama_jenis, c.nama_satuan
+                              FROM tbl_barang AS a
+                              INNER JOIN tbl_jenis AS b ON a.jenis = b.id_jenis
+                              INNER JOIN tbl_satuan AS c ON a.satuan = c.id_satuan
+                              WHERE a.id_barang = ? LIMIT 1");
+    $stmt->bind_param('s', $id_barang);
+    $stmt->execute();
+    $data = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
   }
 ?>
   <div class="panel-header bg-secondary-gradient">
@@ -61,32 +63,32 @@ else {
               <tr>
                 <td width="120">ID Barang</td>
                 <td width="10">:</td>
-                <td><?php echo $data['id_barang']; ?></td>
+                <td><?php echo e($data['id_barang']); ?></td>
               </tr>
               <tr>
                 <td>Nama Barang</td>
                 <td>:</td>
-                <td><?php echo $data['nama_barang']; ?></td>
+                <td><?php echo e($data['nama_barang']); ?></td>
               </tr>
               <tr>
                 <td>Jenis Barang</td>
                 <td>:</td>
-                <td><?php echo $data['nama_jenis']; ?></td>
+                <td><?php echo e($data['nama_jenis']); ?></td>
               </tr>
               <tr>
                 <td>Stok Minimum</td>
                 <td>:</td>
-                <td><?php echo $data['stok_minimum']; ?></td>
+                <td><?php echo (int)$data['stok_minimum']; ?></td>
               </tr>
               <tr>
                 <td>Stok</td>
                 <td>:</td>
-                <td><?php echo $data['stok']; ?></td>
+                <td><?php echo (int)$data['stok']; ?></td>
               </tr>
               <tr>
                 <td>Satuan</td>
                 <td>:</td>
-                <td><?php echo $data['nama_satuan']; ?></td>
+                <td><?php echo e($data['nama_satuan']); ?></td>
               </tr>
             </table>
           </div>
