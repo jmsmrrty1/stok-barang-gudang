@@ -2,8 +2,8 @@
 // mencegah direct access file PHP agar file PHP tidak bisa diakses secara langsung dari browser dan hanya dapat dijalankan ketika di include oleh file lain
 // jika file diakses secara langsung
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
-  // alihkan ke halaman error 404
-  header('location: 404.html');
+  header('Location: ../../404.html');
+  exit;
 }
 // jika file di include oleh file lain, tampilkan isi file
 else { ?>
@@ -36,7 +36,7 @@ else { ?>
         <div class="card-body">
           <div class="form-group">
             <label>Jenis Barang <span class="text-danger">*</span></label>
-            <input type="text" name="nama_jenis" class="form-control col-lg-5" autocomplete="off" required>
+            <input type="text" name="nama_jenis" class="form-control col-lg-5" maxlength="50" autocomplete="off" required>
             <div class="invalid-feedback">Jenis barang tidak boleh kosong.</div>
           </div>
         </div>

@@ -2,8 +2,8 @@
 // mencegah direct access file PHP agar file PHP tidak bisa diakses secara langsung dari browser dan hanya dapat dijalankan ketika di include oleh file lain
 // jika file diakses secara langsung
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
-  // alihkan ke halaman error 404
-  header('location: 404.html');
+  header('Location: ../../404.html');
+  exit;
 }
 // jika file di include oleh file lain, tampilkan isi file
 else {
@@ -83,14 +83,14 @@ else {
 
           <div class="form-group">
             <label>Password Baru <span class="text-danger">*</span></label>
-            <input type="password" name="password_baru" class="form-control col-lg-5" autocomplete="off" required>
-            <div class="invalid-feedback">Password baru tidak boleh kosong.</div>
+            <input type="password" name="password_baru" class="form-control col-lg-5" minlength="6" maxlength="128" autocomplete="off" required>
+            <div class="invalid-feedback">Password baru minimal 6 karakter.</div>
           </div>
 
           <div class="form-group">
             <label>Konfirmasi Password Baru <span class="text-danger">*</span></label>
-            <input type="password" name="konfirmasi_password" class="form-control col-lg-5" autocomplete="off" required>
-            <div class="invalid-feedback">Konfirmasi password baru tidak boleh kosong.</div>
+            <input type="password" name="konfirmasi_password" class="form-control col-lg-5" minlength="6" maxlength="128" autocomplete="off" required>
+            <div class="invalid-feedback">Konfirmasi password baru minimal 6 karakter.</div>
           </div>
         </div>
         <div class="card-action">

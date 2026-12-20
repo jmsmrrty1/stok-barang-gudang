@@ -1,21 +1,20 @@
 <?php
-session_start();
-
+require_once "../../config/database.php";
 require_once "../../config/security.php";
+require_once "../../helper/fungsi_tanggal_indo.php";
+
+start_secure_session();
 require_login();
 
 require_once "../../assets/js/plugin/dompdf/autoload.inc.php";
 use Dompdf\Dompdf;
-
-require_once "../../config/database.php";
-require_once "../../helper/fungsi_tanggal_indo.php";
 
 $stok = (($_GET['stok'] ?? 'Seluruh') === 'Minimum') ? 'Minimum' : 'Seluruh';
 $no = 1;
 
 $dompdf = new Dompdf();
 $options = $dompdf->getOptions();
-$options->setIsRemoteEnabled(true);
+$options->setIsRemoteEnabled(false);
 $options->setChroot(realpath(__DIR__ . '/../../'));
 $dompdf->setOptions($options);
 
@@ -63,8 +62,8 @@ $html = '<!DOCTYPE html>
       </thead>
       <tbody class="text-dark">';
 
-$query = mysqli_query($mysqli, $sql) or die('Ada kesalahan pada query tampil data.');
-while ($data = mysqli_fetch_assoc($query)) {
+$query = $mysqli->query($sql);
+while ($data = $query->fetch_assoc()) {
   $html .= '<tr>
               <td width="50" class="text-center">' . $no++ . '</td>
               <td width="80" class="text-center">' . e($data['id_barang']) . '</td>

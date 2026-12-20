@@ -13,4 +13,14 @@ $(document).ready(function() {
 
   // chosen select
   $('.chosen-select').chosen();
+
+  // konfirmasi form hapus tanpa inline JS string escaping
+  $(document).on('submit', 'form.confirm-form', function(e) {
+    var msg = $(this).attr('data-confirm') || 'Apakah Anda yakin?';
+    if (!window.confirm(msg)) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  });
 });

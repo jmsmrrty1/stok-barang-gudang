@@ -1,22 +1,12 @@
 <?php
 // format nama hari indonesia
 function nama_hari_indo($tanggal) {
-	// format tanggal yyyy-mm-dd
-	$tgl = substr($tanggal,8,2);
-	$bln = substr($tanggal,5,2);
-	$thn = substr($tanggal,0,4);
-
-	$info = date('w', mktime(0,0,0,$bln,$tgl,$thn));
-
-	switch ($info) {
-		case '0': return "Minggu"; break;
-		case '1': return "Senin"; break;
-		case '2': return "Selasa"; break;
-		case '3': return "Rabu"; break;
-		case '4': return "Kamis"; break;
-		case '5': return "Jumat"; break;
-		case '6': return "Sabtu"; break;
+	$dt = DateTime::createFromFormat('Y-m-d', trim((string)$tanggal));
+	if (!$dt) {
+		return '';
 	}
+	$hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+	return $hari[(int)$dt->format('w')] ?? '';
 }
 
 // format tanggal indonesia
@@ -35,11 +25,15 @@ function tanggal_indo($tanggal){
 			'November',
 			'Desember'
 	);
-	$explode = explode('-', $tanggal);
-	
-	// variabel pecahkan 1 = bulan
-	// variabel pecahkan 2 = tahun
-	return $explode[2] . ' ' . $bulan[ (int)$explode[1] ] . ' ' . $explode[0];
+	$explode = explode('-', trim((string)$tanggal));
+	if (count($explode) !== 3) {
+		return (string)$tanggal;
+	}
+	$idx = (int)$explode[1];
+	if (!isset($bulan[$idx])) {
+		return (string)$tanggal;
+	}
+	return $explode[2] . ' ' . $bulan[$idx] . ' ' . $explode[0];
 }
 
 // format nama bulan indonesia
@@ -58,8 +52,7 @@ function nama_bulan_indo($tanggal){
 			'November',
 			'Desember'
 	);
-	$explode = explode('-', $tanggal);
-	
-	// variabel pecahkan 0 = bulan
-	return $bulan[ (int)$explode[0] ] ;
+	$explode = explode('-', trim((string)$tanggal));
+	$idx = (int)($explode[0] ?? 0);
+	return $bulan[$idx] ?? '';
 }

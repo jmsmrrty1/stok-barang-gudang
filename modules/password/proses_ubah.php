@@ -1,9 +1,8 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 
+start_secure_session();
 require_login();
 require_post_csrf();
 
@@ -29,17 +28,22 @@ if (isset($_POST['simpan'])) {
     exit;
   }
 
+  $pw_err = validate_password_policy($password_baru);
+  if ($pw_err !== null) {
+    $_SESSION['flash_error'] = $pw_err;
+    header('Location: ../../main.php?module=form_ubah_password');
+    exit;
+  }
+
   $password_baru_hash = password_hash($password_baru, PASSWORD_DEFAULT, ['cost' => 12]);
   $stmt = $mysqli->prepare("UPDATE tbl_user SET password = ? WHERE id_user = ?");
   $stmt->bind_param('si', $password_baru_hash, $id_user);
-  $ok = $stmt->execute();
+  $stmt->execute();
   $stmt->close();
 
-  if ($ok) {
-    header('Location: ../../main.php?module=form_ubah_password&pesan=3');
-    exit;
-  }
-  die('Ada kesalahan pada query update password.');
+  session_regenerate_id(true);
+  header('Location: ../../main.php?module=form_ubah_password&pesan=3');
+  exit;
 }
 
 header('Location: ../../main.php?module=form_ubah_password');

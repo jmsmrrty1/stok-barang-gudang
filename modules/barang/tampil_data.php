@@ -2,8 +2,8 @@
 // mencegah direct access file PHP agar file PHP tidak bisa diakses secara langsung dari browser dan hanya dapat dijalankan ketika di include oleh file lain
 // jika file diakses secara langsung
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
-  // alihkan ke halaman error 404
-  header('location: 404.html');
+  header('Location: ../../404.html');
+  exit;
 }
 // jika file di include oleh file lain, tampilkan isi file
 else {
@@ -107,16 +107,12 @@ else {
             </thead>
             <tbody>
               <?php
-              // variabel untuk nomor urut tabel
               $no = 1;
-              // sql statement untuk menampilkan data dari tabel "tbl_barang" dan tabel "tbl_satuan"
-              $query = mysqli_query($mysqli, "SELECT a.id_barang, a.nama_barang, a.stok, a.satuan, b.nama_satuan
-                                              FROM tbl_barang as a INNER JOIN tbl_satuan as b 
-                                              ON a.satuan=b.id_satuan 
-                                              ORDER BY a.id_barang DESC")
-                                              or die('Ada kesalahan pada query tampil data : ' . mysqli_error($mysqli));
-              // ambil data hasil query
-              while ($data = mysqli_fetch_assoc($query)) { ?>
+              $query = $mysqli->query("SELECT a.id_barang, a.nama_barang, a.stok, a.satuan, b.nama_satuan
+                                       FROM tbl_barang AS a
+                                       INNER JOIN tbl_satuan AS b ON a.satuan = b.id_satuan
+                                       ORDER BY a.id_barang DESC");
+              while ($data = $query->fetch_assoc()) { ?>
                 <!-- tampilkan data -->
                 <tr>
                   <td width="50" class="text-center"><?php echo $no++; ?></td>
@@ -135,7 +131,7 @@ else {
                         <i class="fas fa-pencil-alt fa-sm"></i>
                       </a>
                       <!-- tombol hapus data (POST + CSRF) -->
-                      <form action="modules/barang/proses_hapus.php" method="post" style="display:inline" onsubmit="return confirm('Anda yakin ingin menghapus data barang <?php echo e(addslashes($data['nama_barang'])); ?>?')">
+                      <form action="modules/barang/proses_hapus.php" method="post" class="confirm-form" style="display:inline" data-confirm="Anda yakin ingin menghapus data barang <?php echo e($data['nama_barang']); ?>?">
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="id" value="<?php echo e($data['id_barang']); ?>">
                         <button type="submit" class="btn btn-icon btn-round btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Hapus">

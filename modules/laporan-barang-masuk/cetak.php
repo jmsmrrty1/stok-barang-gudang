@@ -1,23 +1,25 @@
 <?php
-session_start();
-
+require_once "../../config/database.php";
 require_once "../../config/security.php";
+require_once "../../helper/fungsi_tanggal_indo.php";
+
+start_secure_session();
 require_login();
 
 require_once "../../assets/js/plugin/dompdf/autoload.inc.php";
 use Dompdf\Dompdf;
 
-require_once "../../config/database.php";
-require_once "../../helper/fungsi_tanggal_indo.php";
-
-$tanggal_awal_sql  = parse_report_date($_GET['tanggal_awal'] ?? '');
-$tanggal_akhir_sql = parse_report_date($_GET['tanggal_akhir'] ?? '');
+$tanggal_awal_sql  = parse_valid_date($_GET['tanggal_awal'] ?? '') ?? date('Y-m-d');
+$tanggal_akhir_sql = parse_valid_date($_GET['tanggal_akhir'] ?? '') ?? date('Y-m-d');
+if ($tanggal_awal_sql > $tanggal_akhir_sql) {
+  [$tanggal_awal_sql, $tanggal_akhir_sql] = [$tanggal_akhir_sql, $tanggal_awal_sql];
+}
 $tanggal_awal_lbl  = date('d-m-Y', strtotime($tanggal_awal_sql));
 $tanggal_akhir_lbl = date('d-m-Y', strtotime($tanggal_akhir_sql));
 
 $dompdf = new Dompdf();
 $options = $dompdf->getOptions();
-$options->setIsRemoteEnabled(true);
+$options->setIsRemoteEnabled(false);
 $options->setChroot(realpath(__DIR__ . '/../../'));
 $dompdf->setOptions($options);
 

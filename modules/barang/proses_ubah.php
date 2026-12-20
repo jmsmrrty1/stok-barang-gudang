@@ -1,9 +1,8 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 
+start_secure_session();
 require_roles(['Administrator', 'Admin Gudang']);
 require_post_csrf();
 
@@ -11,31 +10,47 @@ if (isset($_POST['simpan'])) {
   $id_barang    = trim((string)($_POST['id_barang'] ?? ''));
   $nama_barang  = trim((string)($_POST['nama_barang'] ?? ''));
   $jenis        = (int)($_POST['jenis'] ?? 0);
-  $stok_minimum = (int)($_POST['stok_minimum'] ?? 0);
+  $stok_minimum = filter_var($_POST['stok_minimum'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
   $satuan       = (int)($_POST['satuan'] ?? 0);
 
-  if ($id_barang === '' || $nama_barang === '' || $jenis <= 0 || $satuan <= 0 || $stok_minimum < 0) {
+  if ($id_barang === '' || $nama_barang === '' || mb_strlen($nama_barang) > 100 || $jenis <= 0 || $satuan <= 0 || $stok_minimum === false) {
+    $_SESSION['flash_error'] = 'Data barang tidak valid. Pastikan semua field wajib diisi dengan benar.';
+    header('Location: ../../main.php?module=form_ubah_barang&id=' . rawurlencode($id_barang));
+    exit;
+  }
+
+  if (!record_exists($mysqli, 'barang', $id_barang)) {
+    $_SESSION['flash_error'] = 'Data barang tidak ditemukan.';
     header('Location: ../../main.php?module=barang');
+    exit;
+  }
+
+  if (!record_exists($mysqli, 'jenis', $jenis) || !record_exists($mysqli, 'satuan', $satuan)) {
+    $_SESSION['flash_error'] = 'Jenis barang atau satuan yang dipilih tidak ditemukan.';
+    header('Location: ../../main.php?module=form_ubah_barang&id=' . rawurlencode($id_barang));
     exit;
   }
 
   $nama_file = $_FILES['foto']['name'] ?? '';
   $tmp_file  = $_FILES['foto']['tmp_name'] ?? '';
 
-  if (empty($nama_file)) {
-    $stmt = $mysqli->prepare("UPDATE tbl_barang SET nama_barang = ?, jenis = ?, stok_minimum = ?, satuan = ? WHERE id_barang = ?");
-    $stmt->bind_param('siiis', $nama_barang, $jenis, $stok_minimum, $satuan, $id_barang);
-    $ok = $stmt->execute();
-    $stmt->close();
+  if ($nama_file === '') {
+    try {
+      $stmt = $mysqli->prepare("UPDATE tbl_barang SET nama_barang = ?, jenis = ?, stok_minimum = ?, satuan = ? WHERE id_barang = ?");
+      $stmt->bind_param('siiis', $nama_barang, $jenis, $stok_minimum, $satuan, $id_barang);
+      $stmt->execute();
+      $stmt->close();
 
-    if ($ok) {
       header('Location: ../../main.php?module=barang&pesan=2');
       exit;
+    } catch (Throwable $e) {
+      error_log('Update barang error: ' . $e->getMessage());
+      $_SESSION['flash_error'] = 'Gagal mengubah data barang.';
+      header('Location: ../../main.php?module=form_ubah_barang&id=' . rawurlencode($id_barang));
+      exit;
     }
-    die('Ada kesalahan pada query update barang.');
   }
 
-  // Validasi file gambar di server
   $validation = validate_uploaded_image($_FILES['foto']);
   if (!$validation['ok']) {
     $_SESSION['flash_error'] = $validation['error'];
@@ -43,7 +58,6 @@ if (isset($_POST['simpan'])) {
     exit;
   }
 
-  // Ambil nama foto lama untuk dihapus setelah foto baru berhasil disimpan
   $stmt_old = $mysqli->prepare("SELECT foto FROM tbl_barang WHERE id_barang = ? LIMIT 1");
   $stmt_old->bind_param('s', $id_barang);
   $stmt_old->execute();
@@ -54,29 +68,33 @@ if (isset($_POST['simpan'])) {
   $nama_file_enkripsi = bin2hex(random_bytes(20)) . '.' . $validation['ext'];
   $path = '../../images/' . $nama_file_enkripsi;
 
-  if (move_uploaded_file($tmp_file, $path)) {
-    $stmt = $mysqli->prepare("UPDATE tbl_barang SET nama_barang = ?, jenis = ?, stok_minimum = ?, satuan = ?, foto = ? WHERE id_barang = ?");
-    $stmt->bind_param('siiiss', $nama_barang, $jenis, $stok_minimum, $satuan, $nama_file_enkripsi, $id_barang);
-    $ok = $stmt->execute();
-    $stmt->close();
-
-    if ($ok) {
-      if (!empty($foto_lama) && $foto_lama !== 'no_image.png') {
-        $old_path = '../../images/' . basename($foto_lama);
-        if (is_file($old_path)) {
-          @unlink($old_path);
-        }
-      }
-      header('Location: ../../main.php?module=barang&pesan=2');
-      exit;
-    }
-    @unlink($path);
-    die('Ada kesalahan pada query update barang.');
+  if (!move_uploaded_file($tmp_file, $path)) {
+    $_SESSION['flash_error'] = 'Gagal menyimpan file gambar baru.';
+    header('Location: ../../main.php?module=form_ubah_barang&id=' . rawurlencode($id_barang));
+    exit;
   }
 
-  $_SESSION['flash_error'] = 'Gagal menyimpan file gambar baru.';
-  header('Location: ../../main.php?module=form_ubah_barang&id=' . rawurlencode($id_barang));
-  exit;
+  try {
+    $stmt = $mysqli->prepare("UPDATE tbl_barang SET nama_barang = ?, jenis = ?, stok_minimum = ?, satuan = ?, foto = ? WHERE id_barang = ?");
+    $stmt->bind_param('siiiss', $nama_barang, $jenis, $stok_minimum, $satuan, $nama_file_enkripsi, $id_barang);
+    $stmt->execute();
+    $stmt->close();
+
+    if (!empty($foto_lama) && $foto_lama !== 'no_image.png') {
+      $old_path = '../../images/' . basename($foto_lama);
+      if (is_file($old_path)) {
+        @unlink($old_path);
+      }
+    }
+    header('Location: ../../main.php?module=barang&pesan=2');
+    exit;
+  } catch (Throwable $e) {
+    @unlink($path);
+    error_log('Update barang+foto error: ' . $e->getMessage());
+    $_SESSION['flash_error'] = 'Gagal mengubah data barang.';
+    header('Location: ../../main.php?module=form_ubah_barang&id=' . rawurlencode($id_barang));
+    exit;
+  }
 }
 
 header('Location: ../../main.php?module=barang');

@@ -1,7 +1,10 @@
 <IfModule mod_rewrite.c>
 RewriteEngine on
 
-# Membuat halaman khusus yang berisi pesan kesalahan (relative path)
+# Blokir akses langsung ke folder sensitif
+RewriteRule ^(config|database|helper)/ - [F,L]
+
+# Halaman error custom (sesuaikan prefix path jika tidak dipasang di /gudang/)
 ErrorDocument 404 /gudang/404.html
 ErrorDocument 403 /gudang/403.html
 

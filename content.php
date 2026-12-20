@@ -1,125 +1,52 @@
 <?php
 // mencegah direct access file PHP agar file PHP tidak bisa diakses secara langsung dari browser dan hanya dapat dijalankan ketika di include oleh file lain
-// jika file diakses secara langsung
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
-  // alihkan ke halaman error 404
-  header('location: 404.html');
+  header('Location: 404.html');
   exit;
 }
-// jika file di include oleh file lain, tampilkan isi file
-else {
-  // panggil file "database.php" untuk koneksi ke database
-  require_once "config/database.php";
 
-  // pemanggilan file halaman konten sesuai "module" yang dipilih
-  // jika module yang dipilih "dashboard"
-  if ($_GET['module'] == 'dashboard') {
-    // panggil file tampil data dashboard
-    include "modules/dashboard/tampil_data.php";
-  }
-  // jika module yang dipilih "barang" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'barang' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file tampil data barang
-    include "modules/barang/tampil_data.php";
-  }
-  // jika module yang dipilih "form_entri_barang" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_entri_barang' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form entri barang
-    include "modules/barang/form_entri.php";
-  }
-  // jika module yang dipilih "form_ubah_barang" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_ubah_barang' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form ubah barang
-    include "modules/barang/form_ubah.php";
-  }
-  // jika module yang dipilih "tampil_detail_barang" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'tampil_detail_barang' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file tampil detail barang
-    include "modules/barang/tampil_detail.php";
-  }
-  // jika module yang dipilih "jenis" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'jenis' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file tampil data jenis
-    include "modules/jenis/tampil_data.php";
-  }
-  // jika module yang dipilih "form_entri_jenis" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_entri_jenis' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form entri jenis
-    include "modules/jenis/form_entri.php";
-  }
-  // jika module yang dipilih "form_ubah_jenis" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_ubah_jenis' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form ubah jenis
-    include "modules/jenis/form_ubah.php";
-  }
-  // jika module yang dipilih "satuan" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'satuan' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file tampil data satuan
-    include "modules/satuan/tampil_data.php";
-  }
-  // jika module yang dipilih "form_entri_satuan" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_entri_satuan' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form entri satuan
-    include "modules/satuan/form_entri.php";
-  }
-  // jika module yang dipilih "form_ubah_satuan" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_ubah_satuan' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form ubah satuan
-    include "modules/satuan/form_ubah.php";
-  }
-  // jika module yang dipilih "barang_masuk" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'barang_masuk' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file tampil data barang masuk
-    include "modules/barang-masuk/tampil_data.php";
-  }
-  // jika module yang dipilih "form_entri_barang_masuk" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_entri_barang_masuk' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form entri barang masuk
-    include "modules/barang-masuk/form_entri.php";
-  }
-  // jika module yang dipilih "barang_keluar" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'barang_keluar' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file tampil data barang keluar
-    include "modules/barang-keluar/tampil_data.php";
-  }
-  // jika module yang dipilih "form_entri_barang_keluar" dan hak akses bukan "Kepala Gudang"
-  elseif ($_GET['module'] == 'form_entri_barang_keluar' && $_SESSION['hak_akses'] != 'Kepala Gudang') {
-    // panggil file form entri barang keluar
-    include "modules/barang-keluar/form_entri.php";
-  }
-  // jika module yang dipilih "laporan_stok"
-  elseif ($_GET['module'] == 'laporan_stok') {
-    // panggil file tampil data laporan stok
-    include "modules/laporan-stok/tampil_data.php";
-  }
-  // jika module yang dipilih "laporan_barang_masuk"
-  elseif ($_GET['module'] == 'laporan_barang_masuk') {
-    // panggil file tampil data laporan barang masuk
-    include "modules/laporan-barang-masuk/tampil_data.php";
-  }
-  // jika module yang dipilih "laporan_barang_keluar"
-  elseif ($_GET['module'] == 'laporan_barang_keluar') {
-    // panggil file tampil data laporan barang keluar
-    include "modules/laporan-barang-keluar/tampil_data.php";
-  }
-  // jika module yang dipilih "user" dan hak akses "Administrator"
-  elseif ($_GET['module'] == 'user' && $_SESSION['hak_akses'] == 'Administrator') {
-    // panggil file tampil data user
-    include "modules/user/tampil_data.php";
-  }
-  // jika module yang dipilih "form_entri_user" dan hak akses "Administrator"
-  elseif ($_GET['module'] == 'form_entri_user' && $_SESSION['hak_akses'] == 'Administrator') {
-    // panggil file form entri user
-    include "modules/user/form_entri.php";
-  }
-  // jika module yang dipilih "form_ubah_user" dan hak akses "Administrator"
-  elseif ($_GET['module'] == 'form_ubah_user' && $_SESSION['hak_akses'] == 'Administrator') {
-    // panggil file form ubah user
-    include "modules/user/form_ubah.php";
-  }
-  // jika module yang dipilih "form_ubah_password"
-  elseif ($_GET['module'] == 'form_ubah_password') {
-    // panggil file form ubah password
-    include "modules/password/form_ubah.php";
-  }
+require_once "config/database.php";
+
+$module = (string)($_GET['module'] ?? 'dashboard');
+$role   = (string)($_SESSION['hak_akses'] ?? '');
+
+$routes = [
+  'dashboard'                => ['file' => 'modules/dashboard/tampil_data.php',            'roles' => ['Administrator', 'Admin Gudang', 'Kepala Gudang']],
+  'barang'                   => ['file' => 'modules/barang/tampil_data.php',               'roles' => ['Administrator', 'Admin Gudang']],
+  'form_entri_barang'        => ['file' => 'modules/barang/form_entri.php',                'roles' => ['Administrator', 'Admin Gudang']],
+  'form_ubah_barang'         => ['file' => 'modules/barang/form_ubah.php',                 'roles' => ['Administrator', 'Admin Gudang']],
+  'tampil_detail_barang'     => ['file' => 'modules/barang/tampil_detail.php',             'roles' => ['Administrator', 'Admin Gudang']],
+  'jenis'                    => ['file' => 'modules/jenis/tampil_data.php',                'roles' => ['Administrator', 'Admin Gudang']],
+  'form_entri_jenis'         => ['file' => 'modules/jenis/form_entri.php',                 'roles' => ['Administrator', 'Admin Gudang']],
+  'form_ubah_jenis'          => ['file' => 'modules/jenis/form_ubah.php',                  'roles' => ['Administrator', 'Admin Gudang']],
+  'satuan'                   => ['file' => 'modules/satuan/tampil_data.php',               'roles' => ['Administrator', 'Admin Gudang']],
+  'form_entri_satuan'        => ['file' => 'modules/satuan/form_entri.php',                'roles' => ['Administrator', 'Admin Gudang']],
+  'form_ubah_satuan'         => ['file' => 'modules/satuan/form_ubah.php',                 'roles' => ['Administrator', 'Admin Gudang']],
+  'barang_masuk'             => ['file' => 'modules/barang-masuk/tampil_data.php',         'roles' => ['Administrator', 'Admin Gudang']],
+  'form_entri_barang_masuk'  => ['file' => 'modules/barang-masuk/form_entri.php',          'roles' => ['Administrator', 'Admin Gudang']],
+  'barang_keluar'            => ['file' => 'modules/barang-keluar/tampil_data.php',        'roles' => ['Administrator', 'Admin Gudang']],
+  'form_entri_barang_keluar' => ['file' => 'modules/barang-keluar/form_entri.php',         'roles' => ['Administrator', 'Admin Gudang']],
+  'laporan_stok'             => ['file' => 'modules/laporan-stok/tampil_data.php',         'roles' => ['Administrator', 'Admin Gudang', 'Kepala Gudang']],
+  'laporan_barang_masuk'     => ['file' => 'modules/laporan-barang-masuk/tampil_data.php', 'roles' => ['Administrator', 'Admin Gudang', 'Kepala Gudang']],
+  'laporan_barang_keluar'    => ['file' => 'modules/laporan-barang-keluar/tampil_data.php','roles' => ['Administrator', 'Admin Gudang', 'Kepala Gudang']],
+  'user'                     => ['file' => 'modules/user/tampil_data.php',                 'roles' => ['Administrator']],
+  'form_entri_user'          => ['file' => 'modules/user/form_entri.php',                  'roles' => ['Administrator']],
+  'form_ubah_user'           => ['file' => 'modules/user/form_ubah.php',                   'roles' => ['Administrator']],
+  'form_ubah_password'       => ['file' => 'modules/password/form_ubah.php',               'roles' => ['Administrator', 'Admin Gudang', 'Kepala Gudang']],
+];
+
+if (!isset($routes[$module])) {
+  echo '<div class="page-inner"><div class="card"><div class="card-body text-center py-5">'
+     . '<h2 class="text-danger">404 - Halaman Tidak Ditemukan</h2>'
+     . '<p class="text-muted">Modul yang Anda minta tidak tersedia.</p>'
+     . '<a href="?module=dashboard" class="btn btn-secondary btn-round">Kembali ke Dashboard</a>'
+     . '</div></div></div>';
+} elseif (!in_array($role, $routes[$module]['roles'], true)) {
+  echo '<div class="page-inner"><div class="card"><div class="card-body text-center py-5">'
+     . '<h2 class="text-danger">403 - Akses Ditolak</h2>'
+     . '<p class="text-muted">Anda tidak memiliki hak akses untuk membuka halaman ini.</p>'
+     . '<a href="?module=dashboard" class="btn btn-secondary btn-round">Kembali ke Dashboard</a>'
+     . '</div></div></div>';
+} else {
+  include $routes[$module]['file'];
 }

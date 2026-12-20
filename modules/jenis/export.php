@@ -1,13 +1,12 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 
+start_secure_session();
 require_roles(['Administrator', 'Admin Gudang']);
 
-header("Content-type: application/vnd-ms-excel");
-header("Content-Disposition: attachment; filename=Data-Jenis-Barang.xls");
+header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
+header('Content-Disposition: attachment; filename="Data-Jenis-Barang.xls"');
 ?>
   <center>
     <h4>DATA JENIS BARANG</h4>
@@ -22,12 +21,11 @@ header("Content-Disposition: attachment; filename=Data-Jenis-Barang.xls");
     <tbody>
       <?php
       $no = 1;
-      $query = mysqli_query($mysqli, "SELECT nama_jenis FROM tbl_jenis ORDER BY nama_jenis ASC")
-        or die('Ada kesalahan pada query tampil data.');
-      while ($data = mysqli_fetch_assoc($query)) { ?>
+      $query = $mysqli->query("SELECT nama_jenis FROM tbl_jenis ORDER BY nama_jenis ASC");
+      while ($data = $query->fetch_assoc()) { ?>
         <tr>
           <td width="70" align="center"><?php echo $no++; ?></td>
-          <td width="500"><?php echo e($data['nama_jenis']); ?></td>
+          <td width="500"><?php echo e_excel($data['nama_jenis']); ?></td>
         </tr>
       <?php } ?>
     </tbody>

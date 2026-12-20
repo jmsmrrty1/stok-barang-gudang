@@ -1,9 +1,8 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 
+start_secure_session();
 require_roles(['Administrator', 'Admin Gudang']);
 require_post_csrf();
 
@@ -24,6 +23,7 @@ try {
 
   if (!$row) {
     $mysqli->rollback();
+    $_SESSION['flash_error'] = 'Data transaksi masuk tidak ditemukan.';
     header('Location: ../../main.php?module=barang_masuk');
     exit;
   }
@@ -45,5 +45,8 @@ try {
   exit;
 } catch (Throwable $e) {
   $mysqli->rollback();
-  die('Ada kesalahan pada query delete barang masuk.');
+  error_log('Delete barang masuk error: ' . $e->getMessage());
+  $_SESSION['flash_error'] = 'Gagal menghapus data barang masuk.';
+  header('Location: ../../main.php?module=barang_masuk');
+  exit;
 }

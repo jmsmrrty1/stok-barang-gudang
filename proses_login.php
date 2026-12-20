@@ -3,7 +3,9 @@
 require_once "config/database.php";
 require_once "config/security.php";
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+start_secure_session();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf($_POST['csrf_token'] ?? '')) {
   header('Location: login.php');
   exit;
 }
@@ -17,11 +19,15 @@ if ($username === '' || $password === '') {
   exit;
 }
 
+$blocked = login_rate_limit_blocked_seconds($username);
+if ($blocked > 0) {
+  $_SESSION['login_error'] = 'Terlalu banyak percobaan login gagal. Coba lagi dalam ' . $blocked . ' detik.';
+  header('Location: login.php');
+  exit;
+}
+
 // sql statement dengan prepared statement
 $stmt = $mysqli->prepare("SELECT id_user, nama_user, username, password, hak_akses FROM tbl_user WHERE username = ? LIMIT 1");
-if (!$stmt) {
-  die('Ada kesalahan pada query login.');
-}
 $stmt->bind_param('s', $username);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -30,18 +36,20 @@ $stmt->close();
 
 // cek hasil query dan verifikasi password
 if ($data && password_verify($password, $data['password'])) {
-  session_start();
+  login_rate_limit_clear($username);
   session_regenerate_id(true);
 
   // simpan hanya data session yang diperlukan (jangan simpan hash password)
-  $_SESSION['id_user']   = $data['id_user'];
+  $_SESSION['id_user']   = (int)$data['id_user'];
   $_SESSION['nama_user'] = $data['nama_user'];
   $_SESSION['username']  = $data['username'];
   $_SESSION['hak_akses'] = $data['hak_akses'];
+  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
   header('Location: main.php?module=dashboard&pesan=1');
   exit;
 }
 
+login_rate_limit_record_failure($username);
 header('Location: login.php?pesan=1');
 exit;

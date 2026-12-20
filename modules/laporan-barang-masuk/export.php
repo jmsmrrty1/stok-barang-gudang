@@ -1,19 +1,21 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 require_once "../../helper/fungsi_tanggal_indo.php";
 
+start_secure_session();
 require_login();
 
-$tanggal_awal_sql  = parse_report_date($_GET['tanggal_awal'] ?? '');
-$tanggal_akhir_sql = parse_report_date($_GET['tanggal_akhir'] ?? '');
+$tanggal_awal_sql  = parse_valid_date($_GET['tanggal_awal'] ?? '') ?? date('Y-m-d');
+$tanggal_akhir_sql = parse_valid_date($_GET['tanggal_akhir'] ?? '') ?? date('Y-m-d');
+if ($tanggal_awal_sql > $tanggal_akhir_sql) {
+  [$tanggal_awal_sql, $tanggal_akhir_sql] = [$tanggal_akhir_sql, $tanggal_awal_sql];
+}
 $tanggal_awal_lbl  = date('d-m-Y', strtotime($tanggal_awal_sql));
 $tanggal_akhir_lbl = date('d-m-Y', strtotime($tanggal_akhir_sql));
 
-header("Content-type: application/vnd-ms-excel");
-header("Content-Disposition: attachment; filename=Laporan Data Barang Masuk.xls");
+header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
+header('Content-Disposition: attachment; filename="Laporan Data Barang Masuk.xls"');
 ?>
   <center>
     <h4>
@@ -48,11 +50,11 @@ header("Content-Disposition: attachment; filename=Laporan Data Barang Masuk.xls"
       while ($data = $result->fetch_assoc()) { ?>
         <tr>
           <td width="70" align="center"><?php echo $no++; ?></td>
-          <td width="150" align="center"><?php echo e($data['id_transaksi']); ?></td>
-          <td width="130" align="center"><?php echo e(date('d-m-Y', strtotime($data['tanggal']))); ?></td>
-          <td width="300"><?php echo e($data['barang'] . ' - ' . $data['nama_barang']); ?></td>
+          <td width="150" align="center"><?php echo e_excel($data['id_transaksi']); ?></td>
+          <td width="130" align="center"><?php echo e_excel(date('d-m-Y', strtotime($data['tanggal']))); ?></td>
+          <td width="300"><?php echo e_excel($data['barang'] . ' - ' . $data['nama_barang']); ?></td>
           <td width="130" align="right"><?php echo number_format((int)$data['jumlah'], 0, '', '.'); ?></td>
-          <td width="130"><?php echo e($data['nama_satuan']); ?></td>
+          <td width="130"><?php echo e_excel($data['nama_satuan']); ?></td>
         </tr>
       <?php }
       $stmt->close(); ?>

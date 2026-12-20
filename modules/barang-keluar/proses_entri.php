@@ -1,19 +1,23 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 
+start_secure_session();
 require_roles(['Administrator', 'Admin Gudang']);
 require_post_csrf();
 
 if (isset($_POST['simpan'])) {
-  $id_transaksi   = trim((string)($_POST['id_transaksi'] ?? ''));
-  $tanggal_keluar = parse_report_date($_POST['tanggal'] ?? '');
+  $tanggal_keluar = parse_valid_date($_POST['tanggal'] ?? '');
   $barang         = trim((string)($_POST['barang'] ?? ''));
-  $jumlah         = (int)($_POST['jumlah'] ?? 0);
+  $jumlah         = filter_var($_POST['jumlah'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
-  if ($id_transaksi === '' || $barang === '' || $jumlah <= 0) {
+  if ($tanggal_keluar === null) {
+    $_SESSION['flash_error'] = 'Format tanggal keluar tidak valid.';
+    header('Location: ../../main.php?module=form_entri_barang_keluar');
+    exit;
+  }
+
+  if ($barang === '' || $jumlah === false) {
     $_SESSION['flash_error'] = 'Jumlah keluar harus lebih dari 0.';
     header('Location: ../../main.php?module=form_entri_barang_keluar');
     exit;
@@ -42,6 +46,8 @@ if (isset($_POST['simpan'])) {
       exit;
     }
 
+    $id_transaksi = generate_next_code($mysqli, 'keluar', true);
+
     $stmt_ins = $mysqli->prepare("INSERT INTO tbl_barang_keluar (id_transaksi, tanggal, barang, jumlah) VALUES (?, ?, ?, ?)");
     $stmt_ins->bind_param('sssi', $id_transaksi, $tanggal_keluar, $barang, $jumlah);
     $stmt_ins->execute();
@@ -52,7 +58,10 @@ if (isset($_POST['simpan'])) {
     exit;
   } catch (Throwable $e) {
     $mysqli->rollback();
-    die('Ada kesalahan pada query insert barang keluar.');
+    error_log('Insert barang keluar error: ' . $e->getMessage());
+    $_SESSION['flash_error'] = 'Gagal menyimpan data barang keluar.';
+    header('Location: ../../main.php?module=form_entri_barang_keluar');
+    exit;
   }
 }
 

@@ -1,8 +1,10 @@
 <?php
-session_start();      // mengaktifkan session
+require_once "config/database.php";
 require_once "config/security.php";
 
-// pengecekan session login user
+start_secure_session();
+
+// pengecekan session login user & sinkronisasi dengan database
 require_login('login.php?pesan=2');
 // jika user sudah login, tampilkan halaman konten
 { ?>
@@ -186,7 +188,10 @@ require_login('login.php?pesan=2');
           <div class="modal-body">Apakah Anda yakin ingin logout?</div>
           <div class="modal-footer">
             <button type="button" class="btn btn-default btn-round" data-dismiss="modal">Batal</button>
-            <a href="logout.php" class="btn btn-danger btn-round">Ya, Logout</a>
+            <form action="logout.php" method="post" style="display:inline">
+              <?php echo csrf_field(); ?>
+              <button type="submit" class="btn btn-danger btn-round">Ya, Logout</button>
+            </form>
           </div>
         </div>
       </div>

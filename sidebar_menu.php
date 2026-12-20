@@ -3,16 +3,18 @@
 // jika file diakses secara langsung
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
   // alihkan ke halaman error 404
-  header('location: 404.html');
+  header('Location: 404.html');
+  exit;
 }
 // jika file di include oleh file lain, tampilkan isi file
 else {
+  $current_module = (string)($_GET['module'] ?? 'dashboard');
   // pengecekan hak akses untuk menampilkan menu sesuai dengan hak akses
   // jika hak akses = Administrator, tampilkan menu
   if ($_SESSION['hak_akses'] == 'Administrator') {
     // pengecekan menu aktif
     // jika menu dashboard dipilih, menu dashboard aktif
-    if ($_GET['module'] == 'dashboard') { ?>
+    if ($current_module == 'dashboard') { ?>
       <li class="nav-item active">
         <a href="?module=dashboard">
           <i class="fas fa-home"></i>
@@ -33,7 +35,7 @@ else {
     }
 
     // jika menu data barang (tampil data / tampil detail / form entri / form ubah) dipilih, menu data barang aktif
-    if ($_GET['module'] == 'barang' || $_GET['module'] == 'tampil_detail_barang' || $_GET['module'] == 'form_entri_barang' || $_GET['module'] == 'form_ubah_barang') { ?>
+    if ($current_module == 'barang' || $current_module == 'tampil_detail_barang' || $current_module == 'form_entri_barang' || $current_module == 'form_ubah_barang') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -71,7 +73,7 @@ else {
     <?php
     }
     // jika menu jenis barang (tampil data / form entri / form ubah) dipilih, menu jenis barang aktif
-    elseif ($_GET['module'] == 'jenis' || $_GET['module'] == 'form_entri_jenis' || $_GET['module'] == 'form_ubah_jenis') { ?>
+    elseif ($current_module == 'jenis' || $current_module == 'form_entri_jenis' || $current_module == 'form_ubah_jenis') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -109,7 +111,7 @@ else {
     <?php
     }
     // jika menu satuan (tampil data / form entri / form ubah) dipilih, menu satuan aktif
-    elseif ($_GET['module'] == 'satuan' || $_GET['module'] == 'form_entri_satuan' || $_GET['module'] == 'form_ubah_satuan') { ?>
+    elseif ($current_module == 'satuan' || $current_module == 'form_entri_satuan' || $current_module == 'form_ubah_satuan') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -186,7 +188,7 @@ else {
     }
 
     // jika menu barang masuk (tampil data / form entri) dipilih, menu barang masuk aktif
-    if ($_GET['module'] == 'barang_masuk' || $_GET['module'] == 'form_entri_barang_masuk') { ?>
+    if ($current_module == 'barang_masuk' || $current_module == 'form_entri_barang_masuk') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -221,7 +223,7 @@ else {
     }
 
     // jika menu barang keluar (tampil data / form entri) dipilih, menu barang keluar aktif
-    if ($_GET['module'] == 'barang_keluar' || $_GET['module'] == 'form_entri_barang_keluar') { ?>
+    if ($current_module == 'barang_keluar' || $current_module == 'form_entri_barang_keluar') { ?>
       <li class="nav-item active">
         <a href="?module=barang_keluar">
           <i class="fas fa-sign-out-alt"></i>
@@ -242,7 +244,7 @@ else {
     }
 
     // jika menu laporan stok dipilih, menu laporan stok aktif
-    if ($_GET['module'] == 'laporan_stok') { ?>
+    if ($current_module == 'laporan_stok') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -277,7 +279,7 @@ else {
     }
 
     // jika menu laporan barang masuk dipilih, menu laporan barang masuk aktif
-    if ($_GET['module'] == 'laporan_barang_masuk') { ?>
+    if ($current_module == 'laporan_barang_masuk') { ?>
       <li class="nav-item active">
         <a href="?module=laporan_barang_masuk">
           <i class="fas fa-file-import"></i>
@@ -298,7 +300,7 @@ else {
     }
 
     // jika menu laporan barang keluar dipilih, menu laporan barang keluar aktif
-    if ($_GET['module'] == 'laporan_barang_keluar') { ?>
+    if ($current_module == 'laporan_barang_keluar') { ?>
       <li class="nav-item active">
         <a href="?module=laporan_barang_keluar">
           <i class="fas fa-file-export"></i>
@@ -319,7 +321,7 @@ else {
     }
 
     // jika menu manajemen user (tampil data / form entri / form ubah) dipilih, menu manajemen user aktif
-    if ($_GET['module'] == 'user' || $_GET['module'] == 'form_entri_user' || $_GET['module'] == 'form_ubah_user') { ?>
+    if ($current_module == 'user' || $current_module == 'form_entri_user' || $current_module == 'form_ubah_user') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -357,7 +359,7 @@ else {
   elseif ($_SESSION['hak_akses'] == 'Admin Gudang') {
     // pengecekan menu aktif
     // jika menu dashboard dipilih, menu dashboard aktif
-    if ($_GET['module'] == 'dashboard') { ?>
+    if ($current_module == 'dashboard') { ?>
       <li class="nav-item active">
         <a href="?module=dashboard">
           <i class="fas fa-home"></i>
@@ -378,7 +380,7 @@ else {
     }
 
     // jika menu data barang (tampil data / tampil detail / form entri / form ubah) dipilih, menu data barang aktif
-    if ($_GET['module'] == 'barang' || $_GET['module'] == 'tampil_detail_barang' || $_GET['module'] == 'form_entri_barang' || $_GET['module'] == 'form_ubah_barang') { ?>
+    if ($current_module == 'barang' || $current_module == 'tampil_detail_barang' || $current_module == 'form_entri_barang' || $current_module == 'form_ubah_barang') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -416,7 +418,7 @@ else {
     <?php
     }
     // jika menu jenis barang (tampil data / form entri / form ubah) dipilih, menu jenis barang aktif
-    elseif ($_GET['module'] == 'jenis' || $_GET['module'] == 'form_entri_jenis' || $_GET['module'] == 'form_ubah_jenis') { ?>
+    elseif ($current_module == 'jenis' || $current_module == 'form_entri_jenis' || $current_module == 'form_ubah_jenis') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -454,7 +456,7 @@ else {
     <?php
     }
     // jika menu satuan (tampil data / form entri / form ubah) dipilih, menu satuan aktif
-    elseif ($_GET['module'] == 'satuan' || $_GET['module'] == 'form_entri_satuan' || $_GET['module'] == 'form_ubah_satuan') { ?>
+    elseif ($current_module == 'satuan' || $current_module == 'form_entri_satuan' || $current_module == 'form_ubah_satuan') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -531,7 +533,7 @@ else {
     }
 
     // jika menu barang masuk (tampil data / form entri) dipilih, menu barang masuk aktif
-    if ($_GET['module'] == 'barang_masuk' || $_GET['module'] == 'form_entri_barang_masuk') { ?>
+    if ($current_module == 'barang_masuk' || $current_module == 'form_entri_barang_masuk') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -566,7 +568,7 @@ else {
     }
 
     // jika menu barang keluar (tampil data / form entri) dipilih, menu barang keluar aktif
-    if ($_GET['module'] == 'barang_keluar' || $_GET['module'] == 'form_entri_barang_keluar') { ?>
+    if ($current_module == 'barang_keluar' || $current_module == 'form_entri_barang_keluar') { ?>
       <li class="nav-item active">
         <a href="?module=barang_keluar">
           <i class="fas fa-sign-out-alt"></i>
@@ -587,7 +589,7 @@ else {
     }
 
     // jika menu laporan stok dipilih, menu laporan stok aktif
-    if ($_GET['module'] == 'laporan_stok') { ?>
+    if ($current_module == 'laporan_stok') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -622,7 +624,7 @@ else {
     }
 
     // jika menu laporan barang masuk dipilih, menu laporan barang masuk aktif
-    if ($_GET['module'] == 'laporan_barang_masuk') { ?>
+    if ($current_module == 'laporan_barang_masuk') { ?>
       <li class="nav-item active">
         <a href="?module=laporan_barang_masuk">
           <i class="fas fa-file-import"></i>
@@ -643,7 +645,7 @@ else {
     }
 
     // jika menu laporan barang keluar dipilih, menu laporan barang keluar aktif
-    if ($_GET['module'] == 'laporan_barang_keluar') { ?>
+    if ($current_module == 'laporan_barang_keluar') { ?>
       <li class="nav-item active">
         <a href="?module=laporan_barang_keluar">
           <i class="fas fa-file-export"></i>
@@ -667,7 +669,7 @@ else {
   elseif ($_SESSION['hak_akses'] == 'Kepala Gudang') {
     // pengecekan menu aktif
     // jika menu dashboard dipilih, menu dashboard aktif
-    if ($_GET['module'] == 'dashboard') { ?>
+    if ($current_module == 'dashboard') { ?>
       <li class="nav-item active">
         <a href="?module=dashboard">
           <i class="fas fa-home"></i>
@@ -688,7 +690,7 @@ else {
     }
 
     // jika menu laporan stok dipilih, menu laporan stok aktif
-    if ($_GET['module'] == 'laporan_stok') { ?>
+    if ($current_module == 'laporan_stok') { ?>
       <li class="nav-section">
         <span class="sidebar-mini-icon">
           <i class="fa fa-ellipsis-h"></i>
@@ -723,7 +725,7 @@ else {
     }
 
     // jika menu laporan barang masuk dipilih, menu laporan barang masuk aktif
-    if ($_GET['module'] == 'laporan_barang_masuk') { ?>
+    if ($current_module == 'laporan_barang_masuk') { ?>
       <li class="nav-item active">
         <a href="?module=laporan_barang_masuk">
           <i class="fas fa-file-import"></i>
@@ -744,7 +746,7 @@ else {
     }
 
     // jika menu laporan barang keluar dipilih, menu laporan barang keluar aktif
-    if ($_GET['module'] == 'laporan_barang_keluar') { ?>
+    if ($current_module == 'laporan_barang_keluar') { ?>
       <li class="nav-item active">
         <a href="?module=laporan_barang_keluar">
           <i class="fas fa-file-export"></i>

@@ -1,10 +1,9 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 require_once "../../helper/fungsi_tanggal_indo.php";
 
+start_secure_session();
 require_login();
 
 $stok = (($_GET['stok'] ?? 'Seluruh') === 'Minimum') ? 'Minimum' : 'Seluruh';
@@ -29,8 +28,8 @@ if ($stok === 'Seluruh') {
           ORDER BY a.id_barang ASC";
 }
 
-header("Content-type: application/vnd-ms-excel");
-header("Content-Disposition: attachment; filename=" . $filename);
+header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
+header('Content-Disposition: attachment; filename="' . $filename . '"');
 ?>
   <center>
     <h4><?php echo e($heading); ?></h4>
@@ -48,19 +47,19 @@ header("Content-Disposition: attachment; filename=" . $filename);
     </thead>
     <tbody>
       <?php
-      $query = mysqli_query($mysqli, $sql) or die('Ada kesalahan pada query tampil data.');
-      while ($data = mysqli_fetch_assoc($query)) { ?>
+      $query = $mysqli->query($sql);
+      while ($data = $query->fetch_assoc()) { ?>
         <tr>
           <td width="70" align="center"><?php echo $no++; ?></td>
-          <td width="120" align="center"><?php echo e($data['id_barang']); ?></td>
-          <td width="300"><?php echo e($data['nama_barang']); ?></td>
-          <td width="200"><?php echo e($data['nama_jenis']); ?></td>
+          <td width="120" align="center"><?php echo e_excel($data['id_barang']); ?></td>
+          <td width="300"><?php echo e_excel($data['nama_barang']); ?></td>
+          <td width="200"><?php echo e_excel($data['nama_jenis']); ?></td>
           <?php if ($stok === 'Seluruh' && (int)$data['stok'] <= (int)$data['stok_minimum']) { ?>
             <td style="background-color:#ffad46;color:#fff" width="100" align="right"><?php echo (int)$data['stok']; ?></td>
           <?php } else { ?>
             <td width="100" align="right"><?php echo (int)$data['stok']; ?></td>
           <?php } ?>
-          <td width="150"><?php echo e($data['nama_satuan']); ?></td>
+          <td width="150"><?php echo e_excel($data['nama_satuan']); ?></td>
         </tr>
       <?php } ?>
     </tbody>

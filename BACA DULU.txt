@@ -1,11 +1,11 @@
 PETUNJUK PENGGUNAAN
 
-1. Install XAMPP 7.1.30 Download disini https://drive.google.com/drive/folders/1BDXw8ZSuRwctD3tEyGrzoxPnUPcFkWRo?usp=share_link
-2. Setelah XAMPP terinstall, klik start Apache dan Mysql, kemudian copy folder gudang dan paste ke folder c:\xampp\htdocs (direktori XAMPP)
-3. Kemudian masuk ke phpMyAdmin, buat database baru dengan nama gudang
-4. Import gudang.sql yang ada difolder Database ke dalam database yang telah dibuat
-5. Untuk membuka program ketikan localhost/gudang pada browser
-6. Login user :
+1. Gunakan PHP 8.x (misalnya XAMPP dengan PHP 8.1+ dan MariaDB/MySQL) dengan ekstensi `mysqli` dan `fileinfo` aktif.
+2. Jalankan Apache dan MySQL, lalu copy folder proyek ke direktori web root (mis. `c:\xampp\htdocs\gudang`). Jika menggunakan nama folder lain, sesuaikan `ErrorDocument` di `.htaccess`.
+3. Masuk ke phpMyAdmin, buat database baru dengan nama `gudang` (collation `utf8mb4_unicode_ci`).
+4. Import `database/gudang.sql` ke dalam database `gudang`.
+5. Buka aplikasi melalui `http://localhost/gudang`.
+6. Akun bawaan awal (SEGERA UBAH PASSWORD setelah login pertama melalui menu Ubah Password):
 Hak Akses 	: Administrator
 Username 	: administrator
 Password 	: 123

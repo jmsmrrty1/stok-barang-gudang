@@ -1,9 +1,8 @@
 <?php
-session_start();
-
 require_once "../../config/database.php";
 require_once "../../config/security.php";
 
+start_secure_session();
 require_roles(['Administrator']);
 require_post_csrf();
 
@@ -20,13 +19,29 @@ if ($id_user === (int)$_SESSION['id_user']) {
   exit;
 }
 
-$stmt = $mysqli->prepare("DELETE FROM tbl_user WHERE id_user = ?");
-$stmt->bind_param('i', $id_user);
-$ok = $stmt->execute();
-$stmt->close();
+try {
+  $stmt_adm = $mysqli->prepare("SELECT COUNT(*) AS total FROM tbl_user WHERE hak_akses = 'Administrator' AND id_user != ?");
+  $stmt_adm->bind_param('i', $id_user);
+  $stmt_adm->execute();
+  $other_admins = (int)$stmt_adm->get_result()->fetch_assoc()['total'];
+  $stmt_adm->close();
 
-if ($ok) {
+  if ($other_admins === 0) {
+    $_SESSION['flash_error'] = 'Tidak dapat menghapus Administrator terakhir.';
+    header('Location: ../../main.php?module=user');
+    exit;
+  }
+
+  $stmt = $mysqli->prepare("DELETE FROM tbl_user WHERE id_user = ?");
+  $stmt->bind_param('i', $id_user);
+  $stmt->execute();
+  $stmt->close();
+
   header('Location: ../../main.php?module=user&pesan=3');
   exit;
+} catch (Throwable $e) {
+  error_log('Delete user error: ' . $e->getMessage());
+  $_SESSION['flash_error'] = 'Gagal menghapus data user.';
+  header('Location: ../../main.php?module=user');
+  exit;
 }
-die('Ada kesalahan pada query delete user.');
